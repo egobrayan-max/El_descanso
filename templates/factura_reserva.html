@@ -1,0 +1,197 @@
+<!doctype html>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ comprobante_numero }} - {{ hotel_nombre }}</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #172b45;
+            background: #edf2f7;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 32px 16px; }
+        .receipt { max-width: 860px; margin: 0 auto; padding: 42px 48px; background: #fff; border-radius: 18px; box-shadow: 0 16px 48px #102a4318; }
+        .actions { display: flex; justify-content: center; gap: 12px; margin: 0 auto 18px; }
+        .actions a, .actions button { padding: 10px 18px; border: 1px solid #174b70; border-radius: 999px; background: #174b70; color: #fff; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
+        .actions a { background: #fff; color: #174b70; }
+        .header { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 26px; border-bottom: 3px solid #d5aa5a; }
+        .brand { display: flex; gap: 14px; align-items: flex-start; }
+        .brand-mark { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 15px; background: #123553; color: #fff; font-size: 19px; font-weight: 800; letter-spacing: 1px; }
+        .brand-name { margin: 1px 0 6px; color: #123553; font-family: Georgia, serif; font-size: 24px; font-weight: 700; }
+        .brand-data { color: #64748b; font-size: 12px; line-height: 1.65; }
+        .invoice-meta { min-width: 190px; text-align: right; }
+        .eyebrow { color: #92702c; font-size: 10px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; }
+        .invoice-number { display: block; margin: 7px 0; color: #123553; font-size: 21px; font-weight: 800; }
+        .muted { color: #64748b; }
+        .section { margin-top: 26px; }
+        .section-title { margin: 0 0 12px; color: #123553; font-size: 12px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid #e3eaf1; border-radius: 12px; background: #e3eaf1; }
+        .info-item { min-height: 65px; padding: 12px 15px; background: #fff; }
+        .info-item label { display: block; margin-bottom: 5px; color: #718096; font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+        .info-item strong { color: #1e344d; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+        table { width: 100%; border-collapse: collapse; }
+        .details th { padding: 11px 9px; background: #123553; color: #fff; font-size: 10px; letter-spacing: .45px; text-align: left; text-transform: uppercase; }
+        .details td { padding: 12px 9px; border-bottom: 1px solid #e7edf3; font-size: 12px; vertical-align: top; }
+        .details .number { text-align: right; white-space: nowrap; }
+        .description { color: #64748b; font-size: 11px; line-height: 1.5; }
+        .totals-wrap { display: flex; justify-content: flex-end; margin-top: 18px; }
+        .totals { width: min(100%, 370px); }
+        .total-row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; color: #52657a; font-size: 12px; }
+        .total-row strong { color: #1e344d; text-align: right; white-space: nowrap; }
+        .grand-total { margin-top: 6px; padding: 13px 14px; border-radius: 10px; background: #edf4f8; color: #123553; font-size: 14px; font-weight: 800; }
+        .balance { margin-top: 8px; padding: 13px 14px; border-radius: 10px; background: #fff7e8; color: #754d08; font-size: 14px; font-weight: 800; }
+        .payments { margin-top: 22px; }
+        .payments th { padding: 8px; background: #f3f6f9; color: #52657a; font-size: 10px; text-align: left; text-transform: uppercase; }
+        .payments td { padding: 9px 8px; border-bottom: 1px solid #edf1f5; font-size: 11px; }
+        .payments td:last-child, .payments th:last-child { text-align: right; }
+        .footer { margin-top: 32px; padding-top: 15px; border-top: 1px solid #e3eaf1; color: #718096; font-size: 10px; line-height: 1.6; text-align: center; }
+        @media (max-width: 620px) {
+            body { padding: 12px 8px; }
+            .receipt { padding: 24px 18px; border-radius: 12px; }
+            .header { flex-direction: column; }
+            .invoice-meta { text-align: left; }
+            .info-grid { grid-template-columns: 1fr; }
+            .details th, .details td { padding: 8px 5px; font-size: 10px; }
+        }
+        @media print {
+            @page { size: letter; margin: 14mm; }
+            :root { background: #fff; }
+            body { padding: 0; background: #fff; }
+            .receipt { max-width: none; margin: 0; padding: 0; border-radius: 0; box-shadow: none; }
+            .actions { display: none; }
+            .details th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            .grand-total, .balance, .info-grid, .info-item { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            tr, .info-item, .totals-wrap { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="actions">
+        <button type="button" onclick="window.print()">Imprimir comprobante</button>
+        <a href="{% url 'panel_admin' %}#tab-facturas">Volver a facturación</a>
+    </div>
+
+    <main class="receipt">
+        <header class="header">
+            <div class="brand">
+                <div class="brand-mark">HG</div>
+                <div>
+                    <h1 class="brand-name">{{ hotel_nombre }}</h1>
+                    <div class="brand-data">
+                        NIT: {{ hotel_nit }}<br>
+                        Teléfono: {{ hotel_telefono }}<br>
+                        {{ hotel_direccion }}
+                    </div>
+                </div>
+            </div>
+            <div class="invoice-meta">
+                <span class="eyebrow">Comprobante de estancia</span>
+                <strong class="invoice-number">{{ comprobante_numero }}</strong>
+                <span class="muted">Emitido: {{ fecha_emision|date:"d/m/Y" }}</span>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2 class="section-title">Datos del huésped</h2>
+            <div class="info-grid">
+                <div class="info-item"><label>Nombre completo</label><strong>{{ reserva.huesped.nombre_completo }}</strong></div>
+                <div class="info-item"><label>Documento</label><strong>{{ reserva.huesped.get_tipo_documento_display }} · {{ reserva.huesped.documento }}</strong></div>
+                <div class="info-item"><label>Teléfono</label><strong>{{ reserva.huesped.telefono }}</strong></div>
+                <div class="info-item"><label>Correo electrónico</label><strong>{{ reserva.huesped.correo }}</strong></div>
+                <div class="info-item"><label>Nacionalidad</label><strong>{{ reserva.huesped.nacionalidad }}</strong></div>
+                <div class="info-item"><label>Reserva</label><strong>#{{ reserva.pk }} · {{ reserva.get_estado_display }}</strong></div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">Detalle de alojamiento y servicios</h2>
+            <table class="details">
+                <thead>
+                    <tr>
+                        <th>Concepto</th>
+                        <th class="number">Cantidad</th>
+                        <th class="number">Valor unitario</th>
+                        <th class="number">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <strong>Alojamiento · Habitación {{ reserva.habitacion.numero }}</strong>
+                            <div class="description">{{ reserva.habitacion.tipo.nombre }} · {{ reserva.habitacion.alojamiento.nombre }}</div>
+                        </td>
+                        <td class="number">{{ noches }} noche{{ noches|pluralize:"s" }}</td>
+                        <td class="number">{{ precio_noche_formateado }}</td>
+                        <td class="number"><strong>{{ total_habitacion_formateado }}</strong></td>
+                    </tr>
+                    {% for servicio in servicios %}
+                    <tr>
+                        <td>
+                            <strong>{{ servicio.nombre }}</strong>
+                            {% if servicio.descripcion %}<div class="description">{{ servicio.descripcion }}</div>{% endif %}
+                        </td>
+                        <td class="number">{{ servicio.cantidad }}</td>
+                        <td class="number">{{ servicio.precio_unitario_formateado }}</td>
+                        <td class="number"><strong>{{ servicio.subtotal_formateado }}</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="muted">No se registraron servicios adicionales para esta reserva.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">Resumen de estancia</h2>
+            <div class="info-grid">
+                <div class="info-item"><label>Fecha de entrada</label><strong>{{ reserva.fecha_entrada|date:"d/m/Y" }}</strong></div>
+                <div class="info-item"><label>Fecha de salida</label><strong>{{ reserva.fecha_salida|date:"d/m/Y" }}</strong></div>
+                <div class="info-item"><label>Noches de alojamiento</label><strong>{{ noches }}</strong></div>
+                <div class="info-item"><label>Tarifa por noche</label><strong>{{ precio_noche_formateado }}</strong></div>
+            </div>
+        </section>
+
+        <div class="totals-wrap">
+            <div class="totals">
+                <div class="total-row"><span>Subtotal alojamiento</span><strong>{{ total_habitacion_formateado }}</strong></div>
+                <div class="total-row"><span>Subtotal servicios extra</span><strong>{{ total_servicios_formateado }}</strong></div>
+                <div class="total-row grand-total"><span>Total de la estancia</span><strong>{{ total_factura_formateado }}</strong></div>
+                <div class="total-row"><span>Total pagado</span><strong>{{ total_pagado_formateado }}</strong></div>
+                <div class="total-row balance">
+                    <span>{% if saldo_es_credito %}Saldo a favor{% else %}Saldo pendiente{% endif %}</span>
+                    <strong>{{ saldo_formateado }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <section class="payments">
+            <h2 class="section-title">Pagos registrados</h2>
+            <table>
+                <thead><tr><th>Fecha</th><th>Método de pago</th><th>Valor</th></tr></thead>
+                <tbody>
+                    {% for pago in pagos %}
+                    <tr><td>{{ pago.fecha|date:"d/m/Y" }}</td><td>{{ pago.metodo }}</td><td>{{ pago.valor_formateado }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="muted">No se han registrado pagos para esta reserva.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <footer class="footer">
+            Gracias por hospedarse con nosotros.<br>
+            Comprobante interno de estancia y cuenta de cobro. No reemplaza una factura electrónica de venta autorizada por la DIAN.
+        </footer>
+    </main>
+    <script src="{% static 'js/form_validation.js' %}"></script>
+    <script src="{% static 'js/searchable_select.js' %}"></script>
+    <script>
+        window.addEventListener('load', () => window.print());
+    </script>
+</body>
+</html>

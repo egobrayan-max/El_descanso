@@ -1,0 +1,115 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f8;
+    color: #333;
+}
+
+
+/* ENCABEZADO */
+
+.encabezado {
+    height: 70px;
+    background-color: #1f2937;
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 40px;
+}
+
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+}
+
+
+nav a:hover {
+    color: #60a5fa;
+}
+
+
+/* CONTENIDO */
+
+.principal {
+    min-height: calc(100vh - 130px);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+.bienvenida {
+    text-align: center;
+}
+
+
+.bienvenida h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+    color: #1f2937;
+}
+
+
+.bienvenida p {
+    font-size: 20px;
+    color: #6b7280;
+    margin-bottom: 30px;
+}
+
+
+.bienvenida button {
+    border: none;
+    background-color: #2563eb;
+    color: white;
+
+    padding: 12px 30px;
+
+    border-radius: 6px;
+
+    font-size: 16px;
+
+    cursor: pointer;
+}
+
+
+.bienvenida button:hover {
+    background-color: #1d4ed8;
+}
+
+
+/* PIE DE PÁGINA */
+
+.pie {
+    height: 60px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: #111827;
+    color: white;
+}

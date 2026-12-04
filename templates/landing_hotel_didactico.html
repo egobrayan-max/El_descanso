@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel El Descanso | Hospedaje en La Guajira</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .hero-banner {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.58)),
+                        url('{% if contenido_inicio.imagen_principal %}{{ contenido_inicio.imagen_principal.url }}{% else %}https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=85{% endif %}');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 52px 0;
+            min-height: 380px;
+            display: flex;
+            align-items: center;
+        }
+
+        #habitaciones {
+            width: 100vw;
+            margin-left: calc(50% - 50vw);
+        }
+
+        .room-display {
+            display: grid;
+            align-items: stretch;
+            gap: 24px;
+            padding: 0 clamp(16px, 2vw, 36px);
+        }
+
+        .room-display.has-left-promo.has-right-promo {
+            grid-template-columns: minmax(0, 1fr) minmax(0, min(900px, 62vw)) minmax(0, 1fr);
+            grid-template-areas: "left catalog right";
+        }
+
+        .room-display.has-left-promo:not(.has-right-promo) {
+            grid-template-columns: minmax(0, 1fr) minmax(0, min(900px, 62vw));
+            grid-template-areas: "left catalog";
+        }
+
+        .room-display.has-right-promo:not(.has-left-promo) {
+            grid-template-columns: minmax(0, min(900px, 62vw)) minmax(0, 1fr);
+            grid-template-areas: "catalog right";
+        }
+
+        .room-display:not(.has-left-promo):not(.has-right-promo) {
+            grid-template-columns: minmax(0, min(1200px, 94vw));
+            grid-template-areas: "catalog";
+            justify-content: center;
+        }
+
+        .room-catalog {
+            grid-area: catalog;
+            min-width: 0;
+        }
+
+        .room-promo {
+            grid-area: left;
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            min-height: 520px;
+            height: 100%;
+            display: flex;
+            align-items: end;
+            padding: 18px;
+            border-radius: 0;
+            background: #173a53;
+            text-align: left;
+        }
+
+        .room-promo-right { grid-area: right; }
+
+        .room-promo::before {
+            position: absolute;
+            inset: -12px;
+            z-index: 0;
+            content: "";
+            background-image: linear-gradient(rgba(12, 31, 45, .24), rgba(12, 31, 45, .5)), var(--promo-image);
+            background-size: cover;
+            background-position: center;
+            filter: blur(8px);
+            transform: scale(1.05);
+        }
+
+        .room-promo-image {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+        }
+
+        .room-promo-copy {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(15, 34, 49, .78);
+            backdrop-filter: blur(4px);
+        }
+
+        @media (max-width: 991.98px) {
+            #habitaciones { width: 100%; margin-left: 0; }
+            .room-display,
+            .room-display.has-left-promo.has-right-promo,
+            .room-display.has-left-promo:not(.has-right-promo),
+            .room-display.has-right-promo:not(.has-left-promo),
+            .room-display:not(.has-left-promo):not(.has-right-promo) {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas: none;
+                gap: 18px;
+                padding: 0;
+            }
+            .room-catalog,
+            .room-promo,
+            .room-promo-right { grid-area: auto; }
+            .room-promo { min-height: 280px; height: 280px; }
+        }
+
+        .room-card img {
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .installation-image {
+            width: 100%;
+            height: 270px;
+            object-fit: cover;
+        }
+
+        .nav-action-btn {
+            border-radius: 10px;
+            min-width: 150px;
+            text-align: center;
+            line-height: 1.15;
+            padding: 0.45rem 0.75rem;
+        }
+
+        .nav-action-hint {
+            font-size: 0.72rem;
+            opacity: 0.9;
+        }
+    </style>
+    <link rel="stylesheet" href="{% static 'css/hotel_theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4" href="/">Hotel El Descanso</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item"><a class="nav-link active" href="#habitaciones">Habitaciones</a></li>
+                <li class="nav-item"><a class="nav-link" href="#instalaciones">Instalaciones</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'restaurante_publico' %}">Restaurante</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'bar_publico' %}">Bar</a></li>
+                <li class="nav-item">
+                    <a class="btn btn-outline-light btn-sm nav-action-btn" href="/login/" title="Ingresa si ya tienes cuenta">
+                        <span class="fw-semibold">Iniciar sesi&oacute;n</span>
+                        <small class="d-none d-lg-block nav-action-hint">Ya tengo cuenta</small>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-warning btn-sm text-dark nav-action-btn" href="/cliente/registro/" title="Crea una cuenta para reservar">
+                        <span class="fw-bold">Registrarme</span>
+                        <small class="d-none d-lg-block nav-action-hint">Crear cuenta nueva</small>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-light btn-sm nav-action-btn" href="/cliente/perfil/" title="Consulta tus reservas y pagos">
+                        <span class="fw-semibold">Mi perfil</span>
+                        <small class="d-none d-lg-block nav-action-hint">Ver reservas y pagos</small>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<header class="hero-banner text-center mb-5">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Bienvenido a Hotel El Descanso</h1>
+        <p class="lead mb-4">Tu mejor experiencia de hospedaje y descanso en Riohacha, La Guajira.</p>
+        <a href="/cliente/registro/" class="btn btn-warning btn-lg fw-bold text-dark px-4 shadow">
+            &iexcl;Registrate y haz tu reserva ahora!
+        </a>
+    </div>
+</header>
+
+<main class="container py-2">
+
+    <section id="habitaciones" class="mb-5">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Nuestras Habitaciones</h2>
+            <p class="text-secondary">Confort, tranquilidad y el mejor servicio para tu estancia.</p>
+        </div>
+
+        <div class="room-display {% if contenido_inicio.imagen_promocion_izquierda %}has-left-promo{% endif %} {% if contenido_inicio.imagen_promocion_derecha %}has-right-promo{% endif %}">
+            {% if contenido_inicio.imagen_promocion_izquierda %}
+                <aside class="room-promo" style="--promo-image: url('{{ contenido_inicio.imagen_promocion_izquierda.url }}');">
+                    <img class="room-promo-image" src="{{ contenido_inicio.imagen_promocion_izquierda.url }}" alt="Promoción del hotel">
+                    <div class="room-promo-copy">
+                        <h3 class="h5 fw-bold mb-1">{{ contenido_inicio.titulo_promocion_izquierda|default:"Promoción especial" }}</h3>
+                        {% if contenido_inicio.descripcion_promocion_izquierda %}<p class="small mb-0">{{ contenido_inicio.descripcion_promocion_izquierda }}</p>{% endif %}
+                    </div>
+                </aside>
+            {% endif %}
+            <div class="room-catalog">
+                <div class="row g-4">
+            {% for hab in habitaciones %}
+            <div class="col-12 col-md-6">
+                <div class="card room-card shadow-sm border-0 h-100">
+                    <img src="{% if hab.imagen %}{{ hab.imagen.url }}{% else %}https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=600&q=80{% endif %}" class="card-img-top" alt="Foto de la habitación {{ hab.numero }}">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title fw-bold m-0">Habitacion {{ hab.numero }}</h5>
+                            <span class="badge bg-success">Disponible</span>
+                        </div>
+                        <p class="card-text text-secondary mb-3">
+                            Tipo: <strong>{{ hab.tipo.nombre }}</strong><br>
+                            Capacidad: {{ hab.capacidad }} Personas
+                        </p>
+                        {% if hab.descripcion %}<p class="card-text text-secondary">{{ hab.descripcion }}</p>{% endif %}
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted d-block">Precio por noche</small>
+                                <span class="fs-5 fw-bold text-primary">${{ hab.precio|default:"100.000" }} COP</span>
+                            </div>
+                            <a href="/cliente/registro/" class="btn btn-primary btn-sm">Reservar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4">
+                <p class="text-muted">En este momento estamos actualizando la disponibilidad de habitaciones.</p>
+            </div>
+            {% endfor %}
+                </div>
+            </div>
+            {% if contenido_inicio.imagen_promocion_derecha %}
+                <aside class="room-promo room-promo-right" style="--promo-image: url('{{ contenido_inicio.imagen_promocion_derecha.url }}');">
+                    <img class="room-promo-image" src="{{ contenido_inicio.imagen_promocion_derecha.url }}" alt="Promoción del hotel">
+                    <div class="room-promo-copy">
+                        <h3 class="h5 fw-bold mb-1">{{ contenido_inicio.titulo_promocion_derecha|default:"Promoción especial" }}</h3>
+                        {% if contenido_inicio.descripcion_promocion_derecha %}<p class="small mb-0">{{ contenido_inicio.descripcion_promocion_derecha }}</p>{% endif %}
+                    </div>
+                </aside>
+            {% endif %}
+        </div>
+    </section>
+
+    <section id="instalaciones" class="mb-5 py-4 bg-white rounded shadow-sm p-4">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold">Nuestras Instalaciones</h3>
+            <p class="text-secondary">Disfruta de comodidad y atencion personalizada en Riohacha.</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-6 col-md-4">
+                <img src="{% if contenido_inicio.imagen_instalacion_1 %}{{ contenido_inicio.imagen_instalacion_1.url }}{% else %}https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=500&q=80{% endif %}" class="img-fluid installation-image rounded shadow-sm" alt="Recepción">
+            </div>
+            <div class="col-6 col-md-4">
+                <img src="{% if contenido_inicio.imagen_instalacion_2 %}{{ contenido_inicio.imagen_instalacion_2.url }}{% else %}https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=500&q=80{% endif %}" class="img-fluid installation-image rounded shadow-sm" alt="Área de bienestar">
+            </div>
+            <div class="col-12 col-md-4">
+                <img src="{% if contenido_inicio.imagen_instalacion_3 %}{{ contenido_inicio.imagen_instalacion_3.url }}{% else %}https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=500&q=80{% endif %}" class="img-fluid installation-image rounded shadow-sm" alt="Vista exterior">
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="bg-dark text-white text-center py-4 mt-5">
+    <div class="container">
+        <p class="m-0">Hotel El Descanso | Cl. 14 #77, Riohacha, La Guajira</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/form_validation.js' %}"></script>
+    <script src="{% static 'js/searchable_select.js' %}"></script>
+</body>
+</html>

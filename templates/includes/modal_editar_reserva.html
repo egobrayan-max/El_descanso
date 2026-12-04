@@ -1,0 +1,84 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<div class="modal fade" id="modalEditarReserva{{ r.pk }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-pencil-square me-2"></i> Editar Reserva y Datos del Huésped
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'editar_reserva_completa' r.pk %}">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <h6 class="fw-bold text-primary mb-3">Datos del Cliente</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nombres *</label>
+                            <input type="text" class="form-control" name="nombre" value="{{ r.huesped.nombre }}" maxlength="100" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Apellidos *</label>
+                            <input type="text" class="form-control" name="apellido" value="{{ r.huesped.apellido }}" maxlength="100" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Tipo de documento *</label>
+                            <select class="form-select" name="tipo_documento" required>
+                                {% for codigo, etiqueta in tipos_documento %}
+                                    <option value="{{ codigo }}" {% if r.huesped.tipo_documento == codigo %}selected{% endif %}>{{ etiqueta }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Número de documento *</label>
+                            <input type="text" class="form-control" name="documento" value="{{ r.huesped.documento }}" maxlength="20" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Teléfono *</label>
+                            <input type="tel" class="form-control" name="telefono" value="{{ r.huesped.telefono }}" maxlength="20" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Correo electrónico *</label>
+                            <input type="email" class="form-control" name="correo" value="{{ r.huesped.correo }}" maxlength="254" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nacionalidad *</label>
+                            <select class="form-select" name="nacionalidad" required>
+                                {% for codigo, etiqueta in nacionalidades %}
+                                    <option value="{{ codigo }}" {% if r.huesped.nacionalidad == codigo %}selected{% endif %}>{{ etiqueta }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                    <h6 class="fw-bold text-primary mb-3">Habitación y Fechas Asignadas</h6>
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold">Habitación Asignada *</label>
+                            <select class="form-select" name="habitacion" required>
+                                {% for hab in habitaciones_todas %}
+                                    <option value="{{ hab.pk }}" {% if hab.pk == r.habitacion.pk %}selected{% endif %}>
+                                        Habitación {{ hab.numero }} - {{ hab.tipo.nombre }} (Capacidad: {{ hab.capacidad }} pers. | ${{ hab.precio }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Fecha Entrada *</label>
+                            <input type="date" class="form-control" name="fecha_entrada" value="{{ r.fecha_entrada|date:'Y-m-d' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Fecha Salida *</label>
+                            <input type="date" class="form-control" name="fecha_salida" value="{{ r.fecha_salida|date:'Y-m-d' }}" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-light">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

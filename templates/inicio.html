@@ -1,0 +1,1828 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel El Descanso | Panel de Control</title>
+
+    <!-- Bootstrap 5.3 CSS e Íconos -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Hoja de Estilos Externa -->
+    <link rel="stylesheet" href="{% static 'css/dashboard_admin.css' %}">
+    <link rel="stylesheet" href="{% static 'css/hotel_theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <!-- BARRA LATERAL (SIDEBAR) -->
+    <button id="mobile-menu-backdrop" class="mobile-menu-backdrop" type="button" aria-label="Cerrar menú de navegación"></button>
+    <div id="app-sidebar" class="sidebar d-flex flex-column p-3" aria-label="Navegación principal">
+        <a href="/" class="d-flex align-items-center mb-4 text-decoration-none px-2 fw-bold fs-4 text-primary">
+            <i class="bi bi-building-fill-gear me-2"></i> Hotel El Descanso
+        </a>
+
+        <div class="text-uppercase text-muted small fw-bold px-2 mb-2" style="font-size: 0.75rem;">Principal</div>
+        <ul class="nav nav-pills flex-column mb-3">
+            <li>
+                <a class="nav-link-custom active" onclick="switchTab('tab-overview', this)">
+                    <i class="bi bi-grid-1x2-fill me-3"></i> Overview / Dashboard
+                </a>
+            </li>
+            {% if can_manage_operations %}
+            <li>
+                <a class="nav-link-custom" href="{% url 'gestionar_contenido_inicio' %}">
+                    <i class="bi bi-images me-3"></i> Editar portada y promociones
+                </a>
+            </li>
+            {% endif %}
+            {% if request.user.is_superuser %}
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-usuarios', this)">
+                    <i class="bi bi-shield-lock me-3"></i> Usuarios y Roles
+                </a>
+            </li>
+            {% endif %}
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-recepcion', this)">
+                    <i class="bi bi-calendar-check me-3"></i> Recepción / Check-in
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-reservas', this)">
+                    <i class="bi bi-bookmark-star me-3"></i> Reservas
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-habitaciones', this)">
+                    <i class="bi bi-door-open me-3"></i> Habitaciones
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-huespedes', this)">
+                    <i class="bi bi-people me-3"></i> Huéspedes
+                </a>
+            </li>
+        </ul>
+
+        <div class="text-uppercase text-muted small fw-bold px-2 mb-2" style="font-size: 0.75rem;">Finanzas y Gestión</div>
+        <ul class="nav nav-pills flex-column mb-auto">
+            {% if can_manage_operations %}
+            <li>
+                <a class="nav-link-custom" href="{% url 'gestionar_contenido_inicio' %}">
+                    <i class="bi bi-images me-3"></i> Presentación y promociones
+                </a>
+            </li>
+            {% endif %}
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-pagos', this)">
+                    <i class="bi bi-wallet2 me-3"></i> Pagos
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-facturas', this)">
+                    <i class="bi bi-receipt me-3"></i> Facturas
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-servicios', this)">
+                    <i class="bi bi-concierge-bell me-3"></i> Servicios Extra
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-restaurante', this)">
+                    <i class="bi bi-egg-fried me-3"></i> Restaurante
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-bar', this)">
+                    <i class="bi bi-cup-straw me-3"></i> Bar
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-alojamientos', this)">
+                    <i class="bi bi-building me-3"></i> Alojamientos
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-custom" onclick="switchTab('tab-analytics', this)">
+                    <i class="bi bi-bar-chart-line me-3"></i> Analytics / Reportes
+                </a>
+            </li>
+        </ul>
+
+        <hr class="my-3">
+        <div>
+            <a href="{% url 'logout_admin' %}" class="nav-link-custom text-danger">
+                <i class="bi bi-box-arrow-left me-3"></i> Cerrar Sesión (Log out)
+            </a>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main-content">
+
+        <!-- Topbar Superior -->
+        <div class="d-flex justify-content-between align-items-center mb-4 panel-header">
+            <div class="dashboard-header-tools">
+                <button id="mobile-menu-toggle" class="mobile-menu-toggle btn btn-primary rounded-3" type="button" aria-label="Abrir menú de navegación" aria-controls="app-sidebar" aria-expanded="false">
+                    <i class="bi bi-list fs-4" aria-hidden="true"></i>
+                </button>
+                <div class="dashboard-search">
+                    <label class="visually-hidden" for="dashboard-search-input">Buscar registros del hotel</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-0 shadow-sm"><i class="bi bi-search text-muted" aria-hidden="true"></i></span>
+                        <input id="dashboard-search-input" type="search" class="form-control border-0 shadow-sm" placeholder="Buscar habitaciones, huéspedes, reservas..." autocomplete="off" aria-describedby="dashboard-search-feedback">
+                    </div>
+                    <small id="dashboard-search-feedback" class="dashboard-search-feedback" aria-live="polite">Busca en los registros de los módulos.</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                {% if can_manage_operations %}
+                <a class="btn btn-outline-primary btn-sm text-nowrap" href="{% url 'gestionar_contenido_inicio' %}"><i class="bi bi-images me-1"></i>Editar portada</a>
+                {% endif %}
+                <div class="text-end">
+                    <span class="fw-bold d-block">{{ request.user.username|default:"Administrador" }}</span>
+                    <small class="text-muted">Operación hotelera segura · La Guajira</small>
+                </div>
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 42px; height: 42px;">
+                    <i class="bi bi-person-fill fs-5"></i>
+                </div>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="mb-4" aria-live="polite">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="status">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- ==================== TAB 1: OVERVIEW ==================== -->
+        <div id="tab-overview" class="tab-pane-custom active">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <!-- Métricas globales -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <a href="#tab-alojamientos" onclick="openDashboardTab('tab-alojamientos'); return false;" class="card card-custom metric-card p-3 text-center text-decoration-none text-reset">
+                                <span class="metric-card-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
+                                <span class="text-muted small">Alojamientos</span>
+                                <h3 class="fw-bold my-1">{{ total_alojamientos|default:"0" }}</h3>
+                                <span class="metric-card-action">Ver alojamientos <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#tab-habitaciones" onclick="openDashboardTab('tab-habitaciones'); return false;" class="card card-custom metric-card p-3 text-center text-decoration-none text-reset">
+                                <span class="metric-card-icon" aria-hidden="true"><i class="bi bi-door-open"></i></span>
+                                <span class="text-muted small">Habitaciones</span>
+                                <h3 class="fw-bold my-1 text-primary">{{ total_habitaciones|default:"0" }}</h3>
+                                <span class="metric-card-action">Ver habitaciones <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#tab-huespedes" onclick="openDashboardTab('tab-huespedes'); return false;" class="card card-custom metric-card p-3 text-center text-decoration-none text-reset">
+                                <span class="metric-card-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                                <span class="text-muted small">Huéspedes</span>
+                                <h3 class="fw-bold my-1">{{ total_huespedes|default:"0" }}</h3>
+                                <span class="metric-card-action">Ver huéspedes <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#tab-reservas" onclick="openDashboardTab('tab-reservas'); return false;" class="card card-custom metric-card p-3 text-center text-decoration-none text-reset">
+                                <span class="metric-card-icon" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span>
+                                <span class="text-muted small">Reservas</span>
+                                <h3 class="fw-bold my-1 text-success">{{ total_reservas|default:"0" }}</h3>
+                                <span class="metric-card-action">Ver reservas <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico de Ocupación -->
+                    <section class="mb-4" aria-labelledby="operacion-hoy-titulo">
+                        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+                            <div>
+                                <h5 id="operacion-hoy-titulo" class="fw-bold mb-1">Hoy en el hotel</h5>
+                                <p class="text-muted small mb-0">Resumen operativo del {{ fecha_hoy|date:"d/m/Y" }}</p>
+                            </div>
+                            <a class="small fw-semibold text-decoration-none" href="{% url 'recepcion_dashboard' %}">Ver recepción <i class="bi bi-arrow-up-right"></i></a>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-6 col-xl-3">
+                                <article class="today-operation-card p-3">
+                                    <div class="d-flex align-items-center gap-2 mb-3"><span class="today-operation-icon"><i class="bi bi-box-arrow-in-right"></i></span><span class="text-muted small fw-semibold">Llegadas</span></div>
+                                    <div class="today-operation-value">{{ llegadas_hoy|default:"0" }}</div>
+                                    <small class="text-muted">Programadas para hoy</small>
+                                </article>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <article class="today-operation-card p-3">
+                                    <div class="d-flex align-items-center gap-2 mb-3"><span class="today-operation-icon"><i class="bi bi-box-arrow-right"></i></span><span class="text-muted small fw-semibold">Salidas</span></div>
+                                    <div class="today-operation-value">{{ salidas_hoy|default:"0" }}</div>
+                                    <small class="text-muted">Huéspedes por salir</small>
+                                </article>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <article class="today-operation-card p-3">
+                                    <div class="d-flex align-items-center gap-2 mb-3"><span class="today-operation-icon"><i class="bi bi-door-open"></i></span><span class="text-muted small fw-semibold">Disponibles</span></div>
+                                    <div class="today-operation-value">{{ habitaciones_disponibles|default:"0" }}</div>
+                                    <small class="text-muted">Habitaciones listas</small>
+                                </article>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <article class="today-operation-card p-3">
+                                    <div class="d-flex align-items-center gap-2 mb-3"><span class="today-operation-icon"><i class="bi bi-pie-chart"></i></span><span class="text-muted small fw-semibold">Ocupación</span></div>
+                                    <div class="today-operation-value">{{ porcentaje_ocupacion|default:"0" }}%</div>
+                                    <small class="text-muted">Habitaciones ocupadas</small>
+                                </article>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card card-custom p-4 mb-4" aria-labelledby="alertas-operativas-titulo">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <h5 id="alertas-operativas-titulo" class="fw-bold mb-1"><i class="bi bi-bell me-2 text-warning"></i>Alertas operativas</h5>
+                                <p class="text-muted small mb-0">Pendientes que requieren atención del equipo.</p>
+                            </div>
+                        </div>
+                        {% if reservas_pendientes or habitaciones_mantenimiento %}
+                            <div class="row g-3">
+                                {% if reservas_pendientes %}
+                                    <div class="col-md-6">
+                                        <div class="alert alert-warning mb-0 h-100" role="status">
+                                            <div class="d-flex justify-content-between align-items-center gap-3">
+                                                <div><strong><i class="bi bi-calendar2-exclamation me-1"></i>{{ reservas_pendientes }} reserva{{ reservas_pendientes|pluralize:"s" }} pendiente{{ reservas_pendientes|pluralize:"s" }}</strong><p class="small mb-0 mt-1">Revisa las reservas que aún no han sido confirmadas.</p></div>
+                                                <a href="#tab-recepcion" class="btn btn-sm btn-outline-primary flex-shrink-0" onclick="openDashboardTab('tab-recepcion'); return false;">Revisar</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                {% if habitaciones_mantenimiento %}
+                                    <div class="col-md-6">
+                                        <div class="alert alert-danger mb-0 h-100" role="status">
+                                            <div class="d-flex justify-content-between align-items-center gap-3">
+                                                <div><strong><i class="bi bi-tools me-1"></i>{{ habitaciones_mantenimiento }} habitaci{{ habitaciones_mantenimiento|pluralize:"ón,ones" }} en mantenimiento</strong><p class="small mb-0 mt-1">Verifica su estado antes de asignar una reserva.</p></div>
+                                                <a href="#tab-habitaciones" class="btn btn-sm btn-outline-primary flex-shrink-0" onclick="openDashboardTab('tab-habitaciones'); return false;">Ver</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-success mb-0" role="status"><i class="bi bi-check-circle me-2"></i>Todo al día: no hay reservas por confirmar ni habitaciones en mantenimiento.</div>
+                        {% endif %}
+                    </section>
+
+                    <div class="card card-custom p-4 mb-4">
+                        <h5 class="fw-bold mb-3">Ocupación General</h5>
+                        <div class="d-flex align-items-center justify-content-around">
+                            <div class="donut-chart-container" data-occupancy="{{ porcentaje_ocupacion|default:'0' }}" data-maintenance="{{ porcentaje_mantenimiento|default:'0' }}" role="img" aria-label="Ocupación hotelera: {{ porcentaje_ocupacion|default:'0' }} por ciento">
+                                <div class="donut-chart-inner">{{ porcentaje_ocupacion|default:"0" }}%</div>
+                            </div>
+                            <div class="occupancy-legend">
+                                <p class="mb-2 text-muted"><i class="bi bi-circle-fill occupancy-dot occupancy-dot-occupied me-2"></i>Ocupadas <strong>{{ habitaciones_ocupadas|default:"0" }}</strong></p>
+                                <p class="mb-2 text-muted"><i class="bi bi-circle-fill occupancy-dot occupancy-dot-available me-2"></i>Disponibles <strong>{{ habitaciones_disponibles|default:"0" }}</strong></p>
+                                <p class="mb-0 text-muted"><i class="bi bi-circle-fill occupancy-dot occupancy-dot-maintenance me-2"></i>Mantenimiento <strong>{{ habitaciones_mantenimiento|default:"0" }}</strong></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <section class="card card-custom p-4 mb-4" aria-labelledby="ingresos-mensuales-titulo">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <h5 id="ingresos-mensuales-titulo" class="fw-bold mb-1">Ingresos por mes</h5>
+                                <p class="text-muted small mb-0">Pagos registrados durante los últimos seis meses · COP</p>
+                            </div>
+                            <span class="revenue-chart-icon" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
+                        </div>
+                        {% if hay_ingresos_mensuales %}  
+                            <div class="revenue-chart" role="list" aria-label="Ingresos mensuales en pesos colombianos">
+                                {% for mes in ingresos_por_mes %}
+                                    <div class="revenue-month{% if forloop.last %} is-current-month{% endif %}" role="listitem" title="{{ mes.etiqueta }}: ${{ mes.total|floatformat:0 }} COP">
+                                        <span class="revenue-month-total">${{ mes.total|floatformat:0 }}</span>
+                                        <div class="revenue-bar-track" aria-hidden="true">
+                                            <div class="revenue-bar" style="height: {{ mes.porcentaje }}%;n"></div>
+                                        </div>
+                                        <span class="revenue-month-label">{{ mes.etiqueta }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <p class="text-muted small mb-0 mt-3"><i class="bi bi-info-circle me-1"></i>El mes actual puede tener datos parciales.</p>
+                        {% else %}
+                            <div class="revenue-chart-empty" role="status">
+                                <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+                                <span>Aún no hay pagos registrados en este periodo.</span>
+                            </div>
+                        {% endif %}
+                    </section>
+
+                    <!-- Acciones Rápidas -->
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold mb-3">Acciones Rápidas</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalRegistrarHuesped">+ Registrar Huésped</button>
+                            <button type="button" class="btn btn-outline-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalCrearReserva">+ Crear Reserva</button>
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalRegistrarPago">+ Registrar Pago</button>
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalAsignarServicio"><i class="bi bi-concierge-bell me-1"></i>Asignar servicio</button>
+                            <a href="{% url 'recepcion_dashboard' %}" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-calendar-check me-1"></i>Ir a recepción</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <section class="card card-custom p-4 mb-4" aria-labelledby="proximas-llegadas-titulo">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <h5 id="proximas-llegadas-titulo" class="fw-bold mb-1">Próximas llegadas</h5>
+                                <p class="text-muted small mb-0">Reservas pendientes y confirmadas</p>
+                            </div>
+                            <span class="arrival-card-icon" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span>
+                        </div>
+                        {% for llegada in proximas_llegadas %}
+                            <article class="arrival-item">
+                                <div class="arrival-date">
+                                    <span>{{ llegada.fecha_entrada|date:"d" }}</span>
+                                    <small>{{ llegada.fecha_entrada|date:"M" }}</small>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex justify-content-between align-items-center gap-2">
+                                        <strong class="small text-truncate">{{ llegada.huesped.nombre_completo }}</strong>
+                                        {% if llegada.fecha_entrada == fecha_hoy %}
+                                            <span class="badge arrival-today-badge">Hoy</span>
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted d-block text-truncate">Hab. {{ llegada.habitacion.numero }} · {{ llegada.get_estado_display }}</small>
+                                </div>
+                            </article>
+                        {% empty %}
+                            <div class="arrival-empty" role="status">
+                                <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                                <span>No hay llegadas próximas programadas.</span>
+                            </div>
+                        {% endfor %}
+                        <a href="#tab-recepcion" class="btn btn-outline-primary btn-sm rounded-pill w-100 mt-3" onclick="openDashboardTab('tab-recepcion'); return false;">Ver reservas en recepción <i class="bi bi-arrow-right ms-1"></i></a>
+                    </section>
+
+                    <div class="card card-custom p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold mb-0">Actividad reciente</h5>
+                            <i class="bi bi-activity text-primary" aria-hidden="true"></i>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <h6 class="text-uppercase text-muted small fw-bold mb-0">Reservas</h6>
+                            <a href="#tab-recepcion" class="small text-decoration-none" onclick="openDashboardTab('tab-recepcion'); return false;">Ver todas</a>
+                        </div>
+                        {% for r in reservas|slice:":3" %}
+                            <div class="activity-feed-item">
+                                <span class="activity-feed-icon"><i class="bi bi-calendar-check"></i></span>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex justify-content-between align-items-center gap-2">
+                                        <strong class="small">Reserva #{{ r.pk }}</strong>
+                                        <span class="badge bg-light text-dark">{{ r.get_estado_display }}</span>
+                                    </div>
+                                    <small class="text-muted d-block text-truncate">{{ r.huesped.nombre_completo }} · Hab. {{ r.habitacion.numero }}</small>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="small text-muted mt-2 mb-0">Aún no hay reservas registradas.</p>
+                        {% endfor %}
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <h6 class="text-uppercase text-muted small fw-bold mb-0">Pagos</h6>
+                            <a href="#tab-pagos" class="small text-decoration-none" onclick="openDashboardTab('tab-pagos'); return false;">Ver todos</a>
+                        </div>
+                        {% for p in pagos|slice:":3" %}
+                            <div class="activity-feed-item">
+                                <span class="activity-feed-icon"><i class="bi bi-wallet2"></i></span>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex justify-content-between align-items-center gap-2">
+                                        <strong class="small">${{ p.valor }} COP</strong>
+                                        <small class="text-muted">{{ p.fecha|date:"d/m/Y" }}</small>
+                                    </div>
+                                    <small class="text-muted d-block text-truncate">Reserva #{{ p.reserva_id }} · {{ p.reserva.huesped.nombre_completo }}</small>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="small text-muted mt-2 mb-0">Aún no hay pagos registrados.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!-- ==================== TAB 2: RECEPCIÓN ==================== -->
+<div id="tab-recepcion" class="tab-pane-custom">
+<div class="card card-custom p-4">
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <!-- SE ELIMINA LA COLUMNA "# Reserva" -->
+                <th>Huésped</th>
+                <th>Habitación</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Estado Reserva</th>
+                <th>Operación</th>
+                <th class="text-center">Gestión</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reservas %}
+            <tr>
+                <!-- Datos del Huésped y Habitación -->
+                <td class="fw-bold">{{ r.huesped.nombre_completo }}</td>
+                <td>Habitación {{ r.habitacion.numero }}</td>
+                <td>{{ r.fecha_entrada|date:"d/m/Y" }}</td>
+                <td>{{ r.fecha_salida|date:"d/m/Y" }}</td>
+                <td>
+                    {% if r.estado == 'Pendiente' %}
+                        <span class="badge bg-secondary">Pendiente</span>
+                    {% elif r.estado == 'Confirmada' %}
+                        <span class="badge bg-info text-dark">Confirmada</span>
+                    {% elif r.estado == 'Activa' %}
+                        <span class="badge bg-success">Activa</span>
+                    {% elif r.estado == 'Finalizada' %}
+                        <span class="badge bg-dark">Finalizada</span>
+                    {% elif r.estado == 'Cancelada' %}
+                        <span class="badge bg-danger">Cancelada</span>
+                    {% else %}
+                        <span class="badge bg-light text-dark">{{ r.estado }}</span>
+                    {% endif %}
+                </td>
+
+                <!-- APARTADO 1: Operación según estado -->
+                <td>
+                    {% if r.estado == 'Pendiente' %}
+                        <form method="post" action="{% url 'confirmar_reserva_recepcion' r.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}#tab-recepcion">
+                            <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                Confirmar Reserva
+                            </button>
+                        </form>
+                    {% elif r.estado == 'Confirmada' %}
+                        <form method="post" action="{% url 'registrar_checkin' r.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">
+                                Registrar Check-in
+                            </button>
+                        </form>
+                    {% elif r.estado == 'Activa' %}
+                        <form method="post" action="{% url 'registrar_checkout' r.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-warning rounded-pill px-3 fw-semibold">
+                                Registrar Check-out
+                            </button>
+                        </form>
+                    {% elif r.estado == 'Finalizada' %}
+                        <span class="badge bg-success">Check-out completado</span>
+                    {% elif r.estado == 'Cancelada' %}
+                        <span class="badge bg-danger">Reserva cancelada</span>
+                    {% else %}
+                        <span class="badge bg-light text-dark">Sin operación</span>
+                    {% endif %}
+                </td>
+
+                <!-- APARTADO 2: Acción - Botón Editar -->
+                <td class="text-center">
+                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalEditarReserva{{ r.pk }}">
+                        <i class="bi bi-pencil-square me-1"></i> Editar
+                    </button>
+                </td>
+            </tr>
+
+            <!-- El modal se renderiza fuera de la tabla, después del bucle. -->
+            {% comment %}
+            <div class="modal fade" id="modalEditarReserva{{ r.pk }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title fw-bold">
+                                <i class="bi bi-pencil-square me-2"></i> Editar Reserva y Datos del Huésped
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form method="POST" action="{% url 'editar_reserva_completa' r.pk %}">
+                            {% csrf_token %}
+                            <div class="modal-body p-4">
+                                
+                                <h6 class="fw-bold text-primary mb-3">Datos del Cliente</h6>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Nombres *</label>
+                                        <input type="text" class="form-control" name="nombre" value="{{ r.huesped.nombre }}" maxlength="100" data-letters-only required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Apellidos *</label>
+                                        <input type="text" class="form-control" name="apellido" value="{{ r.huesped.apellido }}" maxlength="100" data-letters-only required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Tipo de documento *</label>
+                                        <select class="form-select" name="tipo_documento" required>
+                                            {% for codigo, etiqueta in tipos_documento %}
+                                                <option value="{{ codigo }}" {% if r.huesped.tipo_documento == codigo %}selected{% endif %}>{{ etiqueta }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Número de documento *</label>
+                                        <input type="text" class="form-control" name="documento" value="{{ r.huesped.documento }}" maxlength="20" data-digits-only inputmode="numeric" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Teléfono *</label>
+                                        <input type="tel" class="form-control" name="telefono" value="{{ r.huesped.telefono }}" maxlength="20" data-digits-only inputmode="numeric" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Correo electrónico *</label>
+                                        <input type="email" class="form-control" name="correo" value="{{ r.huesped.correo }}" maxlength="254" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Nacionalidad *</label>
+                                        <select class="form-select" name="nacionalidad" required>
+                                            {% for codigo, etiqueta in nacionalidades %}
+                                                <option value="{{ codigo }}" {% if r.huesped.nacionalidad == codigo %}selected{% endif %}>{{ etiqueta }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+
+                                <h6 class="fw-bold text-primary mb-3">Habitación y Fechas Asignadas</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-12">
+                                        <label class="form-label fw-semibold">Habitación Asignada *</label>
+                                        <select class="form-select" name="habitacion" required>
+                                            {% for hab in habitaciones_todas %}
+                                                <option value="{{ hab.pk }}" {% if hab.pk == r.habitacion.pk %}selected{% endif %}>
+                                                    Habitación {{ hab.numero }} - {{ hab.tipo.nombre }} (Capacidad: {{ hab.capacidad }} pers. | ${{ hab.precio }})
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Fecha Entrada *</label>
+                                        <input type="date" class="form-control" name="fecha_entrada" value="{{ r.fecha_entrada|date:'Y-m-d' }}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Fecha Salida *</label>
+                                        <input type="date" class="form-control" name="fecha_salida" value="{{ r.fecha_salida|date:'Y-m-d' }}" required>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="modal-footer border-0 bg-light">
+                                <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar Cambios</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endcomment %}
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center text-muted py-4">No hay reservas registradas actualmente.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</div>
+</div>
+
+        {% for r in reservas %}
+            {% include "includes/modal_editar_reserva.html" with r=r %}
+        {% endfor %}
+
+        <!-- ==================== TAB 3: RESERVAS ==================== -->
+        <div id="tab-reservas" class="tab-pane-custom">
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold m-0">Módulo de Reservas</h4>
+                        <p class="text-muted small m-0">Listado e historial de reservas registradas en Hotel El Descanso.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalCrearReserva">+ Crear Reserva</button>
+                </div>
+                {% if reservas %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th># ID</th>
+                                <th>Huésped</th>
+                                <th>Habitación</th>
+                                <th>Fecha Entrada</th>
+                                <th>Fecha Salida</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reserva in reservas %}
+                            <tr>
+                                <td class="fw-bold">#{{ reserva.id }}</td>
+                                <td>
+                                    <i class="bi bi-person-circle me-1 text-primary"></i>
+                                    {{ reserva.huesped.nombre_completo }}
+                                </td>
+                                <td>Habitación {{ reserva.habitacion.numero }}</td>
+                                <td>{{ reserva.fecha_entrada|date:"d/m/Y" }}</td>
+                                <td>{{ reserva.fecha_salida|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if reserva.estado == 'Pendiente' %}
+                                        <span class="badge bg-warning text-dark">Pendiente</span>
+                                    {% elif reserva.estado == 'Confirmada' %}
+                                        <span class="badge bg-success">Confirmada</span>
+                                    {% elif reserva.estado == 'Activa' %}
+                                        <span class="badge bg-primary">Activa</span>
+                                    {% elif reserva.estado == 'Finalizada' %}
+                                        <span class="badge bg-secondary">Finalizada</span>
+                                    {% else %}
+                                        <span class="badge bg-dark">{{ reserva.estado }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalEditarReserva{{ reserva.pk }}" aria-label="Editar reserva #{{ reserva.pk }}">
+                                        <i class="bi bi-pencil-square"></i> Editar
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info border-0 mb-0">No hay reservas registradas en la base de datos.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="modal fade" id="modalCrearReserva" tabindex="-1" aria-labelledby="modalCrearReservaLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                    <div class="modal-header bg-primary text-white">
+                        <div>
+                            <h5 class="modal-title fw-bold" id="modalCrearReservaLabel"><i class="bi bi-calendar-plus me-2"></i>Registrar nueva reserva</h5>
+                            <p class="small mb-0 opacity-75">Completa los datos sin salir del panel.</p>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <form method="POST" action="{% url 'crear_reserva' %}" autocomplete="off">
+                        {% csrf_token %}
+                        <input type="hidden" name="origen" value="panel">
+                        <div class="modal-body p-4">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="modalFechaEntradaReserva" class="form-label fw-semibold">Fecha de entrada *</label>
+                                    <input type="date" class="form-control" id="modalFechaEntradaReserva" name="fecha_entrada" min="{{ fecha_hoy|date:'Y-m-d' }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="modalFechaSalidaReserva" class="form-label fw-semibold">Fecha de salida *</label>
+                                    <input type="date" class="form-control" id="modalFechaSalidaReserva" name="fecha_salida" min="{{ fecha_hoy|date:'Y-m-d' }}" required>
+                                </div>
+                            </div>
+                            <div class="alert alert-info py-2 small">La disponibilidad y las fechas se validarán al guardar la reserva.</div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label for="modalHuespedReserva" class="form-label fw-semibold mb-0">Huésped *</label>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalRegistrarHuesped">+ Nuevo huésped</button>
+                                </div>
+                                <select class="form-select" id="modalHuespedReserva" name="huesped" data-searchable-select data-search-label="Huésped" required>
+                                    <option value="" selected disabled>Seleccione un huésped...</option>
+                                    {% for h in huespedes_todos %}
+                                        <option value="{{ h.pk }}">{{ h.nombre_completo }} ({{ h.documento }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="modalHabitacionReserva" class="form-label fw-semibold">Habitación *</label>
+                                <select class="form-select" id="modalHabitacionReserva" name="habitacion" required>
+                                    <option value="" selected disabled>Seleccione una habitación...</option>
+                                    {% for habitacion in habitaciones_todas %}
+                                        <option value="{{ habitacion.pk }}" {% if habitacion.estado == 'Mantenimiento' %}disabled{% endif %}>Hab. {{ habitacion.numero }} — {{ habitacion.alojamiento.nombre }} (Cap: {{ habitacion.capacidad }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 bg-light">
+                            <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check-circle me-1"></i>Crear reserva</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4: HABITACIONES ==================== -->
+        <div id="tab-habitaciones" class="tab-pane-custom">
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold m-0">Gestión de Habitaciones</h4>
+                        <p class="text-muted small m-0">Inventario de habitaciones, capacidad y estado operativo.</p>
+                    </div>
+                    {% if can_manage_operations %}
+                        {% if alojamientos %}
+                        <button type="button" class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalHabitacion" data-accion="crear"><i class="bi bi-plus-lg me-1"></i> Nueva habitación</button>
+                        {% else %}
+                        <button type="button" class="btn btn-primary rounded-pill" disabled title="Primero registra un alojamiento"><i class="bi bi-plus-lg me-1"></i> Nueva habitación</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                {% if habitaciones %}
+                <div class="row g-4 mb-4">
+                    {% for h in habitaciones %}
+                    <div class="col-12 col-md-6 col-xl-4 dashboard-search-item">
+                        <article class="card h-100 border-0 shadow-sm overflow-hidden">
+                            {% if h.imagen %}
+                            <img src="{{ h.imagen.url }}" class="w-100" style="height: 210px; object-fit: cover;" alt="Foto de la habitación {{ h.numero }}">
+                            {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-light text-primary" style="height: 210px;">
+                                <div class="text-center"><i class="bi bi-image fs-1"></i><div class="small mt-2">Sin fotografía</div></div>
+                            </div>
+                            {% endif %}
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div><h5 class="card-title fw-bold mb-1">Habitación {{ h.numero }}</h5><span class="small text-muted">{{ h.alojamiento.nombre }}</span></div>
+                                    {% if h.estado == 'Disponible' %}<span class="badge bg-success">Disponible</span>{% elif h.estado == 'Ocupada' %}<span class="badge bg-danger">Ocupada</span>{% else %}<span class="badge bg-warning text-dark">{{ h.estado }}</span>{% endif %}
+                                </div>
+                                <p class="small text-secondary mb-3">{{ h.descripcion|default:"Conoce esta habitación y sus comodidades." }}</p>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <span class="badge text-bg-light border"><i class="bi bi-door-open me-1"></i>{{ h.tipo.nombre }}</span>
+                                    <span class="badge text-bg-light border"><i class="bi bi-people me-1"></i>{{ h.capacidad }} personas</span>
+                                </div>
+                                <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
+                                    <div><small class="text-muted d-block">Precio por noche</small><span class="fw-bold text-success">${{ h.precio }} COP</span></div>
+                                    {% if can_manage_operations %}
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalHabitacion" data-accion="editar" data-id="{{ h.pk }}" data-numero="{{ h.numero }}" data-alojamiento="{{ h.alojamiento_id }}" data-tipo="{{ h.tipo_id }}" data-capacidad="{{ h.capacidad }}" data-precio="{{ h.precio }}" data-estado="{{ h.estado }}" data-descripcion="{{ h.descripcion }}" data-imagen-url="{% if h.imagen %}{{ h.imagen.url }}{% endif %}"><i class="bi bi-pencil-square me-1"></i>Editar</button>
+                                        <form method="post" action="{% url 'gestionar_habitacion' %}" onsubmit="return confirm('¿Eliminar esta habitación? Esta acción no se puede deshacer.');">
+                                            {% csrf_token %}<input type="hidden" name="accion" value="eliminar"><input type="hidden" name="habitacion_id" value="{{ h.pk }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" aria-label="Eliminar habitación {{ h.numero }}"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-info border-0 mb-0">No hay habitaciones registradas.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="modal fade" id="modalRegistrarHuesped" tabindex="-1" aria-labelledby="modalRegistrarHuespedLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                    <div class="modal-header bg-primary text-white">
+                        <div><h5 class="modal-title fw-bold" id="modalRegistrarHuespedLabel"><i class="bi bi-person-vcard me-2"></i>Registrar huésped</h5><p class="small mb-0 opacity-75">Agrega los datos del huésped sin salir del panel.</p></div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <form method="post" action="{% url 'registrar_huesped' %}" autocomplete="off">
+                        {% csrf_token %}
+                        <div class="modal-body p-4">
+                            <div class="row g-3 mb-3"><div class="col-md-6"><label class="form-label fw-semibold" for="modalNombreHuesped">Nombres *</label><input id="modalNombreHuesped" type="text" name="nombre" class="form-control" maxlength="100" data-letters-only required></div><div class="col-md-6"><label class="form-label fw-semibold" for="modalApellidoHuesped">Apellidos *</label><input id="modalApellidoHuesped" type="text" name="apellido" class="form-control" maxlength="100" data-letters-only required></div></div>
+                            <div class="row g-3 mb-3"><div class="col-md-5"><label class="form-label fw-semibold" for="modalTipoDocumentoHuesped">Tipo de documento *</label><select id="modalTipoDocumentoHuesped" name="tipo_documento" class="form-select" required><option value="" selected disabled>Seleccione el documento</option>{% for codigo, etiqueta in tipos_documento %}<option value="{{ codigo }}">{{ etiqueta }}</option>{% endfor %}</select></div><div class="col-md-7"><label class="form-label fw-semibold" for="modalDocumentoHuesped">Número de documento *</label><input id="modalDocumentoHuesped" type="text" name="documento" class="form-control" maxlength="20" data-digits-only inputmode="numeric" required></div></div>
+                            <div class="mb-3"><label class="form-label fw-semibold" for="modalNacionalidadHuesped">Nacionalidad *</label><select id="modalNacionalidadHuesped" name="nacionalidad" class="form-select" required><option value="" selected disabled>Seleccione una nacionalidad</option>{% for codigo, etiqueta in nacionalidades %}<option value="{{ codigo }}">{{ etiqueta }}</option>{% endfor %}</select></div>
+                            <div class="row g-3"><div class="col-md-6"><label class="form-label fw-semibold" for="modalTelefonoHuesped">Teléfono / WhatsApp *</label><input id="modalTelefonoHuesped" type="tel" name="telefono" class="form-control" maxlength="20" data-digits-only inputmode="numeric" required></div><div class="col-md-6"><label class="form-label fw-semibold" for="modalCorreoHuesped">Correo electrónico *</label><input id="modalCorreoHuesped" type="email" name="correo" class="form-control" maxlength="254" required></div></div>
+                        </div>
+                        <div class="modal-footer border-0 bg-light"><button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check-circle me-1"></i>Guardar huésped</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 5: HUÉSPEDES ==================== -->
+        {% if can_manage_operations %}
+        <div class="modal fade" id="modalHabitacion" tabindex="-1" aria-labelledby="modalHabitacionTitulo" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title fw-bold" id="modalHabitacionTitulo">Nueva habitación</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <form method="post" action="{% url 'gestionar_habitacion' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="crear">
+                        <input type="hidden" name="habitacion_id" value="">
+                        <div class="modal-body p-4">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label for="habitacionNumero" class="form-label fw-semibold">Número *</label><input id="habitacionNumero" type="text" name="numero" class="form-control" maxlength="10" required></div>
+                                <div class="col-md-6">
+                                    <label for="habitacionAlojamiento" class="form-label fw-semibold">Alojamiento *</label>
+                                    <select id="habitacionAlojamiento" name="alojamiento" class="form-select" required><option value="" disabled selected>Selecciona un alojamiento</option>{% for alojamiento in alojamientos %}<option value="{{ alojamiento.pk }}">{{ alojamiento.nombre }}</option>{% endfor %}</select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="habitacionTipo" class="form-label fw-semibold">Tipo de habitación *</label>
+                                    <select id="habitacionTipo" name="tipo" class="form-select" required><option value="" disabled selected>Selecciona o crea un tipo</option>{% for tipo in tipos_habitacion %}<option value="{{ tipo.pk }}">{{ tipo.nombre }}</option>{% endfor %}<option value="nuevo">+ Crear nuevo tipo</option></select>
+                                    <div id="habitacionTipoNuevoContenedor" class="mt-2 d-none"><label for="habitacionTipoNuevo" class="form-label fw-semibold">Nombre del nuevo tipo *</label><input id="habitacionTipoNuevo" type="text" name="tipo_nuevo" class="form-control" maxlength="100"></div>
+                                </div>
+                                <div class="col-md-6"><label for="habitacionCapacidad" class="form-label fw-semibold">Capacidad *</label><input id="habitacionCapacidad" type="number" name="capacidad" class="form-control" min="1" step="1" required></div>
+                                <div class="col-md-6"><label for="habitacionPrecio" class="form-label fw-semibold">Precio por noche (COP) *</label><input id="habitacionPrecio" type="number" name="precio" class="form-control" min="0" step="0.01" value="80000" required></div>
+                                <div class="col-md-6">
+                                    <label for="habitacionEstado" class="form-label fw-semibold">Estado *</label>
+                                    <select id="habitacionEstado" name="estado" class="form-select" required>{% for valor, etiqueta in estados_habitacion %}<option value="{{ valor }}">{{ etiqueta }}</option>{% endfor %}</select>
+                                </div>
+                                <div class="col-12">
+                                    <label for="habitacionDescripcion" class="form-label fw-semibold">Descripción de la habitación</label>
+                                    <textarea id="habitacionDescripcion" name="descripcion" class="form-control" rows="3" placeholder="Describe las camas, comodidades y características de la habitación."></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label for="habitacionImagen" class="form-label fw-semibold">Fotografía de la habitación</label>
+                                    <input id="habitacionImagen" type="file" name="imagen" class="form-control" accept="image/*">
+                                    <div class="form-text">Formatos de imagen habituales, máximo 5 MB. Si editas, deja el campo vacío para conservar la foto actual.</div>
+                                    <div class="mt-3">
+                                        <img id="habitacionImagenPreview" class="img-fluid rounded-3 d-none" style="max-height: 220px; width: 100%; object-fit: cover;" alt="Vista previa de la fotografía de la habitación">
+                                        <div id="habitacionImagenPlaceholder" class="d-flex align-items-center justify-content-center bg-light text-muted rounded-3" style="height: 150px;"><span><i class="bi bi-image me-2"></i>Vista previa de la imagen</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 bg-light"><button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary rounded-pill px-4">Guardar habitación</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div id="tab-huespedes" class="tab-pane-custom">
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold m-0">Directorio de Huéspedes</h4>
+                        <p class="text-muted small m-0">Base de datos de clientes e información de contacto.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalMensajeHuespedes">✉ Enviar mensaje</button>
+                        <button type="button" class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalRegistrarHuesped">+ Nuevo Huésped</button>                    </div>
+                </div>
+                {% if huespedes %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th># ID</th>
+                                <th>Nombre Completo</th>
+                                <th>Documento</th>
+                                <th>Nacionalidad</th>
+                                <th>Teléfono</th>
+                                <th>Correo Electrónico</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in huespedes %}
+                            <tr>
+                                <td class="fw-bold">#{{ h.id }}</td>
+                                <td>{{ h.nombre_completo }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ h.tipo_documento|default:"CC" }}: {{ h.documento }}</span></td>
+                                <td>{{ h.nacionalidad }}</td>
+                                <td>{{ h.telefono }}</td>
+                                <td>{{ h.correo }}</td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalMensajeHuespedes" data-destinatario-id="{{ h.id }}">✉</button>
+                                        <form method="post" action="{% url 'gestionar_huespedes' %}" onsubmit="return confirm('¿Seguro que deseas eliminar este huésped? Solo se puede eliminar si no tiene reservas.');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="accion" value="eliminar">
+                                            <input type="hidden" name="huesped_id" value="{{ h.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">🗑</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info border-0 mb-0">No hay huéspedes registrados.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="modal fade" id="modalMensajeHuespedes" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <form method="post" action="{% url 'gestionar_huespedes' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="enviar_correo">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">Enviar mensaje a huéspedes</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label class="form-label fw-semibold" for="destinatario_id">Destinatario</label>
+                            <select class="form-select mb-3" id="destinatario_id" name="destinatario_id" required>
+                                <option value="todos">Todos los huéspedes registrados</option>
+                                {% for h in huespedes_todos %}
+                                    <option value="{{ h.id }}">{{ h.nombre_completo }} — {{ h.correo }}</option>
+                                {% endfor %}
+                            </select>
+                            <label class="form-label fw-semibold" for="asunto_mensaje">Asunto</label>
+                            <input class="form-control mb-3" id="asunto_mensaje" name="asunto" maxlength="200" placeholder="Ej. Promoción especial del hotel" required>
+                            <label class="form-label fw-semibold" for="cuerpo_mensaje">Mensaje</label>
+                            <textarea class="form-control" id="cuerpo_mensaje" name="mensaje" rows="7" placeholder="Escribe el mensaje para el huésped..." required></textarea>
+                            <div class="form-text">Al enviar a todos, las direcciones se mantienen ocultas entre sí.</div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Enviar mensaje</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 6: PAGOS ==================== -->
+        <div id="tab-pagos" class="tab-pane-custom">
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold m-0">Registro de Pagos y Abonos</h4>
+                        <p class="text-muted small m-0">Historial de transacciones recibidas por reserva.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalRegistrarPago">+ Registrar Pago</button>
+                </div>
+                {% if pagos %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th># Pago</th>
+                                <th>Reserva / Huésped</th>
+                                <th>Monto</th>
+                                <th>Fecha</th>
+                                <th>Método</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in pagos %}
+                            <tr>
+                                <td class="fw-bold">#{{ p.id }}</td>
+                                <td>Reserva #{{ p.reserva.id }} - {{ p.reserva.huesped.nombre_completo }}</td>
+                                <td class="fw-bold text-success">${{ p.valor }} COP</td>
+                                <td>{{ p.fecha|date:"d/m/Y" }}</td>
+                                <td><span class="badge bg-primary">{{ p.metodo }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info border-0 mb-0">No hay pagos registrados.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="modal fade" id="modalRegistrarPago" tabindex="-1" aria-labelledby="modalRegistrarPagoLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                    <div class="modal-header bg-primary text-white">
+                        <div>
+                            <h5 class="modal-title fw-bold" id="modalRegistrarPagoLabel"><i class="bi bi-cash-coin me-2"></i>Registrar pago / abono</h5>
+                            <p class="small mb-0 opacity-75">Registra un pago sin salir del panel.</p>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <form method="POST" action="{% url 'registrar_pago' %}">
+                        {% csrf_token %}
+                        <div class="modal-body p-4">
+                            <div class="mb-3">
+                                <label for="modalReservaPago" class="form-label fw-semibold">Buscar reserva *</label>
+                                <select class="form-select" id="modalReservaPago" name="reserva" required>
+                                    <option value="">Seleccione una reserva...</option>
+                                    {% for r in reservas_todas %}
+                                        <option value="{{ r.pk }}" data-saldo="{{ r.saldo_pendiente }}" {% if r.estado == 'Cancelada' %}disabled{% endif %}>Reserva #{{ r.pk }} — {{ r.huesped.nombre_completo }} — Cédula: {{ r.huesped.documento }} (Hab. {{ r.habitacion.numero }}) — Saldo: ${{ r.saldo_pendiente|floatformat:0 }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div id="modalSaldoPago" class="form-text mt-2">Elige una reserva para consultar su saldo pendiente.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="modalValorPago" class="form-label fw-semibold">Monto / valor a pagar ($) *</label>
+                                <input type="number" min="0.01" step="0.01" class="form-control" id="modalValorPago" name="valor" placeholder="Ej. 120000" required>
+                            </div>
+                            <div>
+                                <label for="modalMetodoPago" class="form-label fw-semibold">Método de pago *</label>
+                                <select class="form-select" id="modalMetodoPago" name="metodo" required>
+                                    <option value="" selected disabled>Seleccione el método...</option>
+                                    <option value="Efectivo">Efectivo</option>
+                                    <option value="Tarjeta">Tarjeta de crédito / débito</option>
+                                    <option value="Transferencia">Transferencia / Nequi / Daviplata</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 bg-light">
+                            <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check-circle me-1"></i>Guardar pago</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 7: FACTURAS ==================== -->
+        <div id="tab-facturas" class="tab-pane-custom">
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold m-0">Facturación y Comprobantes</h4>
+                        <p class="text-muted small m-0">Emisión de resúmenes de estancia e impresión.</p>
+                    </div>
+                    <span class="small text-muted"><i class="bi bi-info-circle me-1"></i>Imprime cada comprobante desde su reserva.</span>
+                </div>
+                {% if reservas %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th># Comprobante</th>
+                                <th>Cliente</th>
+                                <th>Habitación</th>
+                                <th>Fechas</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in reservas %}
+                            <tr>
+                                <td class="fw-bold">FAC-{{ r.id|stringformat:"06d" }}</td>
+                                <td>{{ r.huesped.nombre_completo }}</td>
+                                <td>Habitación {{ r.habitacion.numero }}</td>
+                                <td>{{ r.fecha_entrada|date:"d/m/Y" }} al {{ r.fecha_salida|date:"d/m/Y" }}</td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-primary rounded-pill" href="{% url 'imprimir_factura_reserva' r.id %}" target="_blank" rel="noopener">
+                                        <i class="bi bi-printer"></i> Imprimir
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info border-0 mb-0">No hay comprobantes pendientes de emisión.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ==================== TAB 8: SERVICIOS EXTRA ==================== -->
+        <div id="tab-servicios" class="tab-pane-custom">
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold m-0">Servicios Adicionales</h4>
+                        <p class="text-muted small m-0">Catálogo de servicios disponibles en el hotel.</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if can_manage_operations %}
+                        <button type="button" class="btn btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalCrearServicio">
+                            <i class="bi bi-plus-circle me-1"></i> Crear servicio
+                        </button>
+                        {% endif %}
+                        <button type="button" class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalAsignarServicio"><i class="bi bi-person-plus me-1"></i> Asignar servicio</button>
+                    </div>
+                </div>
+                {% if servicios %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th># ID</th>
+                                <th>Servicio</th>
+                                <th>Descripción</th>
+                                <th>Precio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in servicios %}
+                            <tr>
+                                <td class="fw-bold">#{{ s.id }}</td>
+                                <td class="fw-semibold">{{ s.nombre }}</td>
+                                <td>{{ s.descripcion }}</td>
+                                <td class="fw-bold text-success">${{ s.precio }} COP</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info border-0 mb-0">No hay servicios adicionales registrados.</div>
+                {% endif %}
+            </div>
+            {% if can_manage_operations %}
+            <div class="modal fade" id="modalCrearServicio" tabindex="-1" aria-labelledby="modalCrearServicioLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                        <div class="modal-header bg-primary text-white">
+                            <div>
+                                <h5 class="modal-title fw-bold" id="modalCrearServicioLabel"><i class="bi bi-stars me-2"></i>Crear servicio adicional</h5>
+                                <p class="small mb-0 opacity-75">Agrega una nueva opción al catálogo del hotel.</p>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <form method="POST" action="{% url 'gestionar_servicio' %}">
+                            {% csrf_token %}
+                            <div class="modal-body p-4">
+                                <div class="mb-3">
+                                    <label for="servicioNombre" class="form-label fw-semibold">Nombre del servicio *</label>
+                                    <input type="text" class="form-control" id="servicioNombre" name="nombre" maxlength="100" placeholder="Ej. Desayuno especial" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="servicioDescripcion" class="form-label fw-semibold">Descripción *</label>
+                                    <textarea class="form-control" id="servicioDescripcion" name="descripcion" rows="3" maxlength="200" placeholder="Describe brevemente qué incluye el servicio" required></textarea>
+                                </div>
+                                <div class="mb-2">
+                                    <label for="servicioPrecio" class="form-label fw-semibold">Precio en COP *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="servicioPrecio" name="precio" min="0" step="0.01" placeholder="0.00" required>
+                                        <span class="input-group-text">COP</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-0 bg-light">
+                                <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check-circle me-1"></i>Guardar servicio</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="modal fade" id="modalAsignarServicio" tabindex="-1" aria-labelledby="modalAsignarServicioLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                    <div class="modal-header bg-primary text-white">
+                        <div>
+                            <h5 class="modal-title fw-bold" id="modalAsignarServicioLabel"><i class="bi bi-concierge-bell me-2"></i>Asignar servicio adicional</h5>
+                            <p class="small mb-0 opacity-75">Agrega un servicio directamente a una reserva.</p>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <form method="POST" action="{% url 'registrar_servicio_reserva' %}">
+                        {% csrf_token %}
+                        <div class="modal-body p-4">
+                            <div class="mb-3">
+                                <label for="modalReservaServicio" class="form-label fw-semibold">Reserva *</label>
+                                <select class="form-select" id="modalReservaServicio" name="reserva" required>
+                                    <option value="">Selecciona una reserva</option>
+                                    {% for r in reservas_todas %}
+                                        <option value="{{ r.id }}">Reserva #{{ r.id }} — {{ r.huesped.nombre_completo }} — Hab. {{ r.habitacion.numero }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="modalServicio" class="form-label fw-semibold">Servicio adicional *</label>
+                                <select class="form-select" id="modalServicio" name="servicio" required>
+                                    <option value="">Selecciona un servicio</option>
+                                    {% for s in servicios %}
+                                        <option value="{{ s.id }}">{{ s.nombre }} — ${{ s.precio }} COP</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="modalCantidadServicio" class="form-label fw-semibold">Cantidad *</label>
+                                <input type="number" class="form-control" id="modalCantidadServicio" name="cantidad" min="1" value="1" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 bg-light">
+                            <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check-circle me-1"></i>Asignar servicio</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-restaurante" class="tab-pane-custom">
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4"><div><h4 class="fw-bold m-0"><i class="bi bi-egg-fried text-primary me-2"></i>Restaurante</h4><p class="text-muted small m-0">Administra platos, precios y disponibilidad.</p></div><button type="button" class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalProductoRestaurante" data-producto-accion="crear"><i class="bi bi-plus-lg me-1"></i>Nuevo plato</button></div>
+                <div class="row g-4 mb-4">
+                    {% for producto in productos_restaurante %}<div class="col-12 col-md-6 col-xl-4 dashboard-search-item"><article class="card h-100 border-0 shadow-sm overflow-hidden"><div class="d-flex align-items-center justify-content-center bg-light text-primary" style="height: 180px;">{% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-100 h-100" style="object-fit: cover;">{% else %}<div class="text-center"><i class="bi bi-egg-fried fs-1"></i><div class="small mt-2">Plato del restaurante</div></div>{% endif %}</div><div class="card-body d-flex flex-column"><div class="d-flex justify-content-between align-items-start gap-2 mb-2"><h5 class="card-title fw-bold mb-1">{{ producto.nombre }}</h5><span class="badge {% if producto.estado == 'Disponible' %}bg-success{% else %}bg-secondary{% endif %}">{{ producto.estado }}</span></div><p class="small text-secondary mb-3">{{ producto.descripcion|default:'Sin descripción' }}</p><div class="mt-auto d-flex justify-content-between align-items-center"><span class="fw-bold text-success">${{ producto.precio }} COP</span><div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalProductoRestaurante" data-producto-accion="editar" data-producto-id="{{ producto.id }}" data-producto-nombre="{{ producto.nombre }}" data-producto-descripcion="{{ producto.descripcion }}" data-producto-precio="{{ producto.precio }}" data-producto-estado="{{ producto.estado }}">Editar</button><form method="post" action="{% url 'gestionar_producto_local' %}" onsubmit="return confirm('¿Eliminar este plato?');">{% csrf_token %}<input type="hidden" name="accion" value="eliminar"><input type="hidden" name="categoria" value="Restaurante"><input type="hidden" name="producto_id" value="{{ producto.id }}"><button class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button></form></div></div></div></article></div>{% empty %}<div class="col-12"><div class="alert alert-info border-0 mb-0">No hay platos registrados.</div></div>{% endfor %}
+                </div>
+                <div class="table-responsive d-none"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Producto</th><th>Descripción</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+                    {% for producto in productos_restaurante %}<tr><td class="fw-semibold">{{ producto.nombre }}</td><td>{{ producto.descripcion|default:'—' }}</td><td class="fw-bold text-success">${{ producto.precio }} COP</td><td><span class="badge {% if producto.estado == 'Disponible' %}bg-success{% else %}bg-secondary{% endif %}">{{ producto.estado }}</span></td><td><button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalProductoRestaurante" data-producto-accion="editar" data-producto-id="{{ producto.id }}" data-producto-nombre="{{ producto.nombre }}" data-producto-descripcion="{{ producto.descripcion }}" data-producto-precio="{{ producto.precio }}" data-producto-estado="{{ producto.estado }}">Editar</button> <form method="post" action="{% url 'gestionar_producto_local' %}" class="d-inline" onsubmit="return confirm('¿Eliminar este plato?');">{% csrf_token %}<input type="hidden" name="accion" value="eliminar"><input type="hidden" name="categoria" value="Restaurante"><input type="hidden" name="producto_id" value="{{ producto.id }}"><button class="btn btn-sm btn-outline-danger">Eliminar</button></form></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No hay platos registrados.</td></tr>{% endfor %}
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <div id="tab-bar" class="tab-pane-custom">
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4"><div><h4 class="fw-bold m-0"><i class="bi bi-cup-straw text-primary me-2"></i>Bar</h4><p class="text-muted small m-0">Administra bebidas, precios y disponibilidad.</p></div><button type="button" class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalProductoBar" data-producto-accion="crear"><i class="bi bi-plus-lg me-1"></i>Nueva bebida</button></div>
+                <div class="row g-4 mb-4">
+                    {% for producto in productos_bar %}<div class="col-12 col-md-6 col-xl-4 dashboard-search-item"><article class="card h-100 border-0 shadow-sm overflow-hidden"><div class="d-flex align-items-center justify-content-center bg-light text-primary" style="height: 180px;">{% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-100 h-100" style="object-fit: cover;">{% else %}<div class="text-center"><i class="bi bi-cup-straw fs-1"></i><div class="small mt-2">Bebida del bar</div></div>{% endif %}</div><div class="card-body d-flex flex-column"><div class="d-flex justify-content-between align-items-start gap-2 mb-2"><h5 class="card-title fw-bold mb-1">{{ producto.nombre }}</h5><span class="badge {% if producto.estado == 'Disponible' %}bg-success{% else %}bg-secondary{% endif %}">{{ producto.estado }}</span></div><p class="small text-secondary mb-3">{{ producto.descripcion|default:'Sin descripción' }}</p><div class="mt-auto d-flex justify-content-between align-items-center"><span class="fw-bold text-success">${{ producto.precio }} COP</span><div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalProductoBar" data-producto-accion="editar" data-producto-id="{{ producto.id }}" data-producto-nombre="{{ producto.nombre }}" data-producto-descripcion="{{ producto.descripcion }}" data-producto-precio="{{ producto.precio }}" data-producto-estado="{{ producto.estado }}">Editar</button><form method="post" action="{% url 'gestionar_producto_local' %}" onsubmit="return confirm('¿Eliminar esta bebida?');">{% csrf_token %}<input type="hidden" name="accion" value="eliminar"><input type="hidden" name="categoria" value="Bar"><input type="hidden" name="producto_id" value="{{ producto.id }}"><button class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button></form></div></div></div></article></div>{% empty %}<div class="col-12"><div class="alert alert-info border-0 mb-0">No hay bebidas registradas.</div></div>{% endfor %}
+                </div>
+                <div class="table-responsive d-none"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Producto</th><th>Descripción</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+                    {% for producto in productos_bar %}<tr><td class="fw-semibold">{{ producto.nombre }}</td><td>{{ producto.descripcion|default:'—' }}</td><td class="fw-bold text-success">${{ producto.precio }} COP</td><td><span class="badge {% if producto.estado == 'Disponible' %}bg-success{% else %}bg-secondary{% endif %}">{{ producto.estado }}</span></td><td><button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalProductoBar" data-producto-accion="editar" data-producto-id="{{ producto.id }}" data-producto-nombre="{{ producto.nombre }}" data-producto-descripcion="{{ producto.descripcion }}" data-producto-precio="{{ producto.precio }}" data-producto-estado="{{ producto.estado }}">Editar</button> <form method="post" action="{% url 'gestionar_producto_local' %}" class="d-inline" onsubmit="return confirm('¿Eliminar esta bebida?');">{% csrf_token %}<input type="hidden" name="accion" value="eliminar"><input type="hidden" name="categoria" value="Bar"><input type="hidden" name="producto_id" value="{{ producto.id }}"><button class="btn btn-sm btn-outline-danger">Eliminar</button></form></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No hay bebidas registradas.</td></tr>{% endfor %}
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modalProductoRestaurante" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg"><div class="modal-header bg-primary text-white"><h5 class="modal-title">Producto del restaurante</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><form method="post" action="{% url 'gestionar_producto_local' %}">{% csrf_token %}<input type="hidden" name="categoria" value="Restaurante"><input type="hidden" name="accion" value="crear"><input type="hidden" name="producto_id" value=""><div class="modal-body"><label class="form-label">Nombre *</label><input name="nombre" class="form-control mb-3" maxlength="100" required><label class="form-label">Descripción</label><textarea name="descripcion" class="form-control mb-3" maxlength="200" rows="3"></textarea><label class="form-label">Precio (COP) *</label><input name="precio" type="number" min="0" step="0.01" class="form-control mb-3" required><label class="form-label">Estado *</label><select name="estado" class="form-select"><option>Disponible</option><option>No disponible</option></select></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary">Guardar</button></div></form></div></div></div>
+        <div class="modal fade" id="modalProductoBar" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg"><div class="modal-header bg-primary text-white"><h5 class="modal-title">Producto del bar</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><form method="post" action="{% url 'gestionar_producto_local' %}">{% csrf_token %}<input type="hidden" name="categoria" value="Bar"><input type="hidden" name="accion" value="crear"><input type="hidden" name="producto_id" value=""><div class="modal-body"><label class="form-label">Nombre *</label><input name="nombre" class="form-control mb-3" maxlength="100" required><label class="form-label">Descripción</label><textarea name="descripcion" class="form-control mb-3" maxlength="200" rows="3"></textarea><label class="form-label">Precio (COP) *</label><input name="precio" type="number" min="0" step="0.01" class="form-control mb-3" required><label class="form-label">Estado *</label><select name="estado" class="form-select"><option>Disponible</option><option>No disponible</option></select></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary">Guardar</button></div></form></div></div></div>
+
+        <!-- ==================== TAB 9: ALOJAMIENTOS ==================== -->
+        <div id="tab-alojamientos" class="tab-pane-custom">
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold m-0">Establecimientos / Alojamientos</h4>
+                        <p class="text-muted small m-0">Sedes de hoteles registradas en La Guajira.</p>
+                    </div>
+                    {% if can_manage_operations %}
+                    <button type="button" class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalAlojamiento" data-accion="crear"><i class="bi bi-plus-lg me-1"></i> Nuevo alojamiento</button>
+                    {% endif %}
+                </div>
+                {% if alojamientos %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th># ID</th>
+                                <th>Nombre del Establecimiento</th>
+                                {% if can_manage_operations %}<th class="text-center">Acciones</th>{% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in alojamientos %}
+                            <tr>
+                                <td class="fw-bold">#{{ a.id }}</td>
+                                <td class="fw-semibold"><i class="bi bi-building me-2 text-primary"></i> {{ a.nombre }}</td>
+                                {% if can_manage_operations %}
+                                <td class="text-center text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalAlojamiento" data-accion="editar" data-id="{{ a.pk }}" data-nombre="{{ a.nombre }}" aria-label="Editar alojamiento {{ a.nombre }}"><i class="bi bi-pencil-square"></i> Editar</button>
+                                    <form method="post" action="{% url 'gestionar_alojamiento' %}" class="d-inline" onsubmit="return confirm('¿Eliminar este alojamiento?');">
+                                        {% csrf_token %}<input type="hidden" name="accion" value="eliminar"><input type="hidden" name="alojamiento_id" value="{{ a.pk }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" aria-label="Eliminar alojamiento {{ a.nombre }}"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info border-0 mb-0">No hay alojamientos registrados.</div>
+                {% endif %}
+            </div>
+        </div>
+
+<!-- ==================== TAB 10: ANALYTICS Y REPORTES GERENCIALES ==================== -->
+{% if can_manage_operations %}
+<div class="modal fade" id="modalAlojamiento" tabindex="-1" aria-labelledby="modalAlojamientoTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalAlojamientoTitulo">Nuevo alojamiento</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form method="post" action="{% url 'gestionar_alojamiento' %}">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="crear">
+                <input type="hidden" name="alojamiento_id" value="">
+                <div class="modal-body p-4">
+                    <label for="alojamientoNombre" class="form-label fw-semibold">Nombre del alojamiento *</label>
+                    <input id="alojamientoNombre" type="text" name="nombre" class="form-control" maxlength="100" required>
+                </div>
+                <div class="modal-footer border-0 bg-light"><button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary rounded-pill px-4">Guardar alojamiento</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div id="tab-analytics" class="tab-pane-custom">
+    <div class="card card-custom p-4">
+        <!-- Encabezado del Módulo -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold m-0 text-primary">
+                    <i class="bi bi-bar-chart-line-fill me-2"></i>Analytics & Reportes Gerenciales
+                </h4>
+                <p class="text-muted small m-0">Indicadores financieros, ocupación e inteligencia de negocios de Hotel El Descanso.</p>
+            </div>
+            <a href="{% url 'dashboard_reportes' %}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                <i class="bi bi-fullscreen me-1"></i> Abrir Dashboard Gerencial Completo
+            </a>
+        </div>
+
+        <!-- Tarjetas con Métricas Rápidas en Tiempo Real -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card bg-light border-0 p-3 text-center h-100 shadow-sm">
+                    <span class="text-muted small text-uppercase fw-bold">Recaudo Total en Caja</span>
+                    <h3 class="fw-bold text-success my-2">${{ total_ingresos|default:"0" }} COP</h3>
+                    <small class="text-muted">Ingresos confirmados por pagos</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-light border-0 p-3 text-center h-100 shadow-sm">
+                    <span class="text-muted small text-uppercase fw-bold">Tasa de Ocupación</span>
+                    <h3 class="fw-bold text-primary my-2">{{ porcentaje_ocupacion|default:"0" }}%</h3>
+                    <small class="text-muted">Relación ocupadas vs disponibles</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-light border-0 p-3 text-center h-100 shadow-sm">
+                    <span class="text-muted small text-uppercase fw-bold">Servicios Consumidos</span>
+                    <h3 class="fw-bold text-warning my-2">{{ total_servicios|default:"0" }}</h3>
+                    <small class="text-muted">Restaurante, minibar, tours</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Explicativo / Banner de Acción -->
+        <div class="p-4 text-center bg-light rounded-3 border">
+            <i class="bi bi-printer-fill text-primary display-5 mb-3 d-block"></i>
+            <h5 class="fw-bold">Generación e Impresión de Reportes Contables</h5>
+            <p class="text-muted max-w-lg mx-auto mb-3">
+                Para revisar el desglose detallado de pagos por fechas, auditoría de transacciones o generar la versión imprimible en PDF con el comando <code>window.print()</code> para la gerencia, accede al modo pantalla completa.
+            </p>
+            <a href="{% url 'dashboard_reportes' %}" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="bi bi-printer me-1"></i> Generar Reporte Imprimible
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== TAB 11: GESTIÓN DE USUARIOS Y ROLES (SOLO ADMIN) ==================== -->
+{% if request.user.is_superuser %}
+<div id="tab-usuarios" class="tab-pane-custom">
+    <div class="card card-custom p-4">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold m-0 text-primary">
+                    <i class="bi bi-people-fill me-2"></i>Gestión de Usuarios y Roles
+                </h4>
+                <p class="text-muted small m-0">Administración de credenciales de acceso para personal del Hotel (CU-03).</p>
+            </div>
+            <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalCrearUsuario">
+                <i class="bi bi-person-plus-fill me-1"></i> + Añadir Colaborador
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Correo Electrónico</th>
+                        <th>Rol Asignado</th>
+                        <th>Estado</th>
+                        <th>Fecha Registro</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios_staff %}
+                    <tr>
+                        <td class="fw-bold">
+                            <i class="bi bi-person-badge me-2 text-primary"></i>{{ u.username }}
+                        </td>
+                        <td>{{ u.email|default:"Sin correo registrado" }}</td>
+                        <td>
+                            {% if u.is_superuser %}
+                                <span class="badge bg-dark fs-7">Superusuario / Admin</span>
+                            {% elif u.groups.all %}
+                                {% for g in u.groups.all %}
+                                    <span class="badge bg-primary fs-7">{{ g.name }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="badge bg-secondary fs-7">Sin Rol</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-muted">{{ u.date_joined|date:"d/m/Y H:i" }}</td>
+                        <td class="text-center">
+                            {% if not u.is_superuser %}
+                            <button class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalEditarUsuario{{ u.id }}">
+                                <i class="bi bi-pencil-square me-1"></i> Editar datos
+                            </button>
+                            {% else %}
+                            <span class="badge bg-light text-muted">Principal</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- MODAL INDIVIDUAL PARA EDITAR ROL -->
+                    <div class="modal fade" id="modalEditarUsuario{{ u.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                                <div class="modal-header bg-primary text-white">
+                                    <h5 class="modal-title fw-bold"><i class="bi bi-person-gear me-2"></i> Editar colaborador</h5>
+                                    <p class="small mb-0 opacity-75">Edicion completa de datos. La contrasena actual no se muestra; puedes reemplazarla de forma segura.</p>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <form method="POST" action="{% url 'editar_rol_usuario' u.id %}">
+                                    {% csrf_token %}
+                                    <div class="modal-body p-4">
+                                        <p class="text-muted small">Selecciona el nuevo rol operativo que tendrá este colaborador en Hotel El Descanso:</p>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label for="username{{ u.id }}" class="form-label fw-semibold">Usuario *</label>
+                                                <input class="form-control" id="username{{ u.id }}" name="username" value="{{ u.username }}" autocomplete="username" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="email{{ u.id }}" class="form-label fw-semibold">Correo electrÃ³nico</label>
+                                                <input type="email" class="form-control" id="email{{ u.id }}" name="email" value="{{ u.email }}" autocomplete="email">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="firstName{{ u.id }}" class="form-label fw-semibold">Nombre</label>
+                                                <input class="form-control" id="firstName{{ u.id }}" name="first_name" value="{{ u.first_name }}" autocomplete="given-name" data-letters-only>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="lastName{{ u.id }}" class="form-label fw-semibold">Apellido</label>
+                                                <input class="form-control" id="lastName{{ u.id }}" name="last_name" value="{{ u.last_name }}" autocomplete="family-name" data-letters-only>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="rol{{ u.id }}" class="form-label fw-semibold">Rol *</label>
+                                                <select class="form-select" id="rol{{ u.id }}" name="rol" required>
+                                                    <option value="Recepcionista" {% if u.groups.first.name == 'Recepcionista' %}selected{% endif %}>Recepcionista</option>
+                                                    <option value="Secretaria" {% if u.groups.first.name == 'Secretaria' %}selected{% endif %}>Secretaria</option>
+                                                    <option value="Gerente" {% if u.groups.first.name == 'Gerente' %}selected{% endif %}>Gerente</option>
+                                                    <option value="Administrador" {% if u.groups.first.name == 'Administrador' %}selected{% endif %}>Administrador</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="estado{{ u.id }}" class="form-label fw-semibold">Estado *</label>
+                                                <select class="form-select" id="estado{{ u.id }}" name="is_active" required>
+                                                    <option value="1" {% if u.is_active %}selected{% endif %}>Activo</option>
+                                                    <option value="0" {% if not u.is_active %}selected{% endif %}>Inactivo</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="password{{ u.id }}" class="form-label fw-semibold">Nueva contraseÃ±a</label>
+                                                <div class="input-group">
+                                                    <input type="password" class="form-control" id="password{{ u.id }}" name="password" autocomplete="new-password">
+                                                    <button type="button" class="btn btn-outline-secondary" data-password-toggle="password{{ u.id }}" aria-label="Mostrar contraseña" aria-pressed="false">👁</button>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="passwordConfirmation{{ u.id }}" class="form-label fw-semibold">Confirmar contraseÃ±a</label>
+                                                <div class="input-group">
+                                                    <input type="password" class="form-control" id="passwordConfirmation{{ u.id }}" name="password_confirmation" autocomplete="new-password">
+                                                    <button type="button" class="btn btn-outline-secondary" data-password-toggle="passwordConfirmation{{ u.id }}" aria-label="Mostrar contraseña" aria-pressed="false">👁</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p class="small text-muted mt-3 mb-0">Deja ambos campos de contraseÃ±a vacÃ­os para conservar la actual.</p>
+                                    </div>
+                                    <div class="modal-footer border-0 bg-light">
+                                        <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar cambios</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No se encontraron usuarios en la base de datos.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalCrearUsuario" tabindex="-1" aria-labelledby="modalCrearUsuarioLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                <div class="modal-header bg-primary text-white">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="modalCrearUsuarioLabel">
+                            <i class="bi bi-person-plus-fill me-2"></i>Añadir colaborador
+                        </h5>
+                        <p class="small mb-0 opacity-75">Crea el acceso del nuevo integrante del hotel.</p>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form method="POST" action="{% url 'gestionar_usuarios' %}">
+                    {% csrf_token %}
+                    <div class="modal-body p-4">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="nuevoNombre" class="form-label fw-semibold">Nombre</label>
+                                <input type="text" class="form-control" id="nuevoNombre" name="first_name" autocomplete="given-name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="nuevoApellido" class="form-label fw-semibold">Apellido</label>
+                                <input type="text" class="form-control" id="nuevoApellido" name="last_name" autocomplete="family-name">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nuevoUsuario" class="form-label fw-semibold">Nombre de usuario *</label>
+                            <input type="text" class="form-control" id="nuevoUsuario" name="username" autocomplete="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nuevoCorreo" class="form-label fw-semibold">Correo electrónico</label>
+                            <input type="email" class="form-control" id="nuevoCorreo" name="email" autocomplete="email">
+                        </div>
+                        <div class="mb-3">
+                            <label for="nuevaContrasena" class="form-label fw-semibold">Contraseña *</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="nuevaContrasena" name="password" autocomplete="new-password" required>
+                                <button type="button" class="btn btn-outline-secondary" data-password-toggle="nuevaContrasena" aria-label="Mostrar contraseña" aria-pressed="false">👁</button>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label for="nuevoRol" class="form-label fw-semibold">Rol del colaborador *</label>
+                            <select class="form-select" id="nuevoRol" name="rol" required>
+                                <option value="" selected disabled>Selecciona un rol</option>
+                                <option value="Recepcionista">Recepcionista</option>
+                                <option value="Secretaria">Secretaria</option>
+                                <option value="Gerente">Gerente</option>
+                                <option value="Administrador">Administrador</option>
+                            </select>
+                        </div>
+                        <p class="small text-muted mb-0 mt-3"><i class="bi bi-shield-check me-1"></i>Los datos de acceso deben compartirse únicamente con el colaborador.</p>
+                    </div>
+                    <div class="modal-footer border-0 bg-light">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check-circle me-1"></i>Crear colaborador</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+    <!-- SCRIPT JAVASCRIPT PARA CAMBIO DINÁMICO DE PESTAÑAS -->
+    <script>
+        document.querySelectorAll('.donut-chart-container').forEach(chart => {
+            chart.style.setProperty('--occupancy', `${chart.dataset.occupancy || 0}%`);
+            chart.style.setProperty('--maintenance', `${chart.dataset.maintenance || 0}%`);
+        });
+
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        const mobileMenuBackdrop = document.getElementById('mobile-menu-backdrop');
+        const appSidebar = document.getElementById('app-sidebar');
+
+        function setMobileMenuOpen(isOpen) {
+            appSidebar.classList.toggle('is-open', isOpen);
+            mobileMenuBackdrop.classList.toggle('is-visible', isOpen);
+            mobileMenuToggle.setAttribute('aria-expanded', String(isOpen));
+            document.body.classList.toggle('sidebar-open', isOpen);
+        }
+
+        mobileMenuToggle.addEventListener('click', () => {
+            setMobileMenuOpen(!appSidebar.classList.contains('is-open'));
+        });
+        mobileMenuBackdrop.addEventListener('click', () => setMobileMenuOpen(false));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') setMobileMenuOpen(false);
+        });
+
+        function switchTab(tabId, element) {
+            const tabs = document.querySelectorAll('.tab-pane-custom');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const navLinks = document.querySelectorAll('.nav-link-custom');
+            navLinks.forEach(link => link.classList.remove('active'));
+
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+
+            if (element) {
+                element.classList.add('active');
+            }
+
+            setMobileMenuOpen(false);
+        }
+
+        function openDashboardTab(tabId) {
+            const navLink = Array.from(document.querySelectorAll('.nav-link-custom')).find(link =>
+                link.getAttribute('onclick')?.includes(`'${tabId}'`)
+            );
+            switchTab(tabId, navLink || null);
+        }
+
+        const initialTab = window.location.hash.slice(1);
+        if (initialTab.startsWith('tab-')) {
+            openDashboardTab(initialTab);
+        }
+
+        const modalHabitacion = document.getElementById('modalHabitacion');
+        const habitacionTipo = document.getElementById('habitacionTipo');
+        const habitacionTipoNuevoContenedor = document.getElementById('habitacionTipoNuevoContenedor');
+        const habitacionTipoNuevo = document.getElementById('habitacionTipoNuevo');
+        const habitacionImagen = document.getElementById('habitacionImagen');
+        const habitacionImagenPreview = document.getElementById('habitacionImagenPreview');
+        const habitacionImagenPlaceholder = document.getElementById('habitacionImagenPlaceholder');
+
+        function actualizarVistaPreviaHabitacion(url = '') {
+            if (!habitacionImagenPreview || !habitacionImagenPlaceholder) return;
+            habitacionImagenPreview.classList.toggle('d-none', !url);
+            habitacionImagenPlaceholder.classList.toggle('d-none', Boolean(url));
+            habitacionImagenPreview.src = url;
+        }
+
+        function actualizarCampoNuevoTipo() {
+            if (!habitacionTipo || !habitacionTipoNuevoContenedor || !habitacionTipoNuevo) return;
+            const crearNuevoTipo = habitacionTipo.value === 'nuevo';
+            habitacionTipoNuevoContenedor.classList.toggle('d-none', !crearNuevoTipo);
+            habitacionTipoNuevo.required = crearNuevoTipo;
+            if (!crearNuevoTipo) habitacionTipoNuevo.value = '';
+        }
+
+        habitacionTipo?.addEventListener('change', actualizarCampoNuevoTipo);
+        habitacionImagen?.addEventListener('change', () => {
+            const archivo = habitacionImagen.files[0];
+            if (archivo) actualizarVistaPreviaHabitacion(URL.createObjectURL(archivo));
+        });
+        modalHabitacion?.addEventListener('show.bs.modal', event => {
+            const trigger = event.relatedTarget;
+            const form = modalHabitacion.querySelector('form');
+            const accion = trigger.dataset.accion;
+            form.reset();
+            actualizarCampoNuevoTipo();
+            form.elements.namedItem('accion').value = accion;
+            form.elements.namedItem('habitacion_id').value = trigger.dataset.id || '';
+            actualizarVistaPreviaHabitacion(accion === 'editar' ? trigger.dataset.imagenUrl : '');
+            document.getElementById('modalHabitacionTitulo').textContent = accion === 'editar' ? 'Editar habitación' : 'Nueva habitación';
+            form.querySelector('[type="submit"]').textContent = accion === 'editar' ? 'Guardar cambios' : 'Guardar habitación';
+            if (accion === 'editar') {
+                form.elements.namedItem('numero').value = trigger.dataset.numero;
+                form.elements.namedItem('alojamiento').value = trigger.dataset.alojamiento;
+                form.elements.namedItem('tipo').value = trigger.dataset.tipo;
+                form.elements.namedItem('capacidad').value = trigger.dataset.capacidad;
+                form.elements.namedItem('precio').value = trigger.dataset.precio;
+                form.elements.namedItem('estado').value = trigger.dataset.estado;
+                form.elements.namedItem('descripcion').value = trigger.dataset.descripcion || '';
+                actualizarCampoNuevoTipo();
+            }
+        });
+
+        const modalAlojamiento = document.getElementById('modalAlojamiento');
+        modalAlojamiento?.addEventListener('show.bs.modal', event => {
+            const trigger = event.relatedTarget;
+            const form = modalAlojamiento.querySelector('form');
+            const accion = trigger.dataset.accion;
+            form.reset();
+            form.elements.namedItem('accion').value = accion;
+            form.elements.namedItem('alojamiento_id').value = trigger.dataset.id || '';
+            document.getElementById('modalAlojamientoTitulo').textContent = accion === 'editar' ? 'Editar alojamiento' : 'Nuevo alojamiento';
+            form.querySelector('[type="submit"]').textContent = accion === 'editar' ? 'Guardar cambios' : 'Guardar alojamiento';
+            if (accion === 'editar') {
+                form.elements.namedItem('nombre').value = trigger.dataset.nombre;
+            }
+        });
+
+        const dashboardSearchInput = document.getElementById('dashboard-search-input');
+        const dashboardSearchFeedback = document.getElementById('dashboard-search-feedback');
+
+        function normalizeDashboardSearch(value) {
+            return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+        }
+
+        function searchDashboardTables() {
+            const query = normalizeDashboardSearch(dashboardSearchInput.value.trim());
+            const matchingTabs = [];
+            let totalMatches = 0;
+
+            document.querySelectorAll('.tab-pane-custom').forEach(pane => {
+                const rows = Array.from(pane.querySelectorAll('tbody tr')).filter(row => !row.querySelector('td[colspan]'));
+                const cards = Array.from(pane.querySelectorAll('.dashboard-search-item'));
+                let paneMatches = 0;
+
+                if (cards.length) {
+                    cards.forEach(card => {
+                        const matches = !query || normalizeDashboardSearch(card.textContent).includes(query);
+                        card.hidden = !matches;
+                        if (query && matches) paneMatches += 1;
+                    });
+                } else {
+                    rows.forEach(row => {
+                        const matches = !query || normalizeDashboardSearch(row.textContent).includes(query);
+                        row.hidden = !matches;
+                        if (query && matches) paneMatches += 1;
+                    });
+                }
+
+                if (paneMatches) {
+                    totalMatches += paneMatches;
+                    const navLink = Array.from(document.querySelectorAll('.nav-link-custom')).find(link =>
+                        link.getAttribute('onclick')?.includes(`'${pane.id}'`)
+                    );
+                    const title = navLink?.textContent.replace(/\s+/g, ' ').trim() || 'Módulo';
+                    matchingTabs.push({ pane, navLink, title });
+                }
+            });
+
+            if (!query) {
+                dashboardSearchFeedback.textContent = 'Busca en los registros de los módulos.';
+                return;
+            }
+
+            if (!totalMatches) {
+                dashboardSearchFeedback.textContent = 'No se encontraron coincidencias en las tablas cargadas.';
+                return;
+            }
+
+            const labels = matchingTabs.map(tab => tab.title).join(', ');
+            dashboardSearchFeedback.textContent = `${totalMatches} coincidencia${totalMatches === 1 ? '' : 's'} en ${labels}.`;
+
+            const activePane = document.querySelector('.tab-pane-custom.active');
+            if (!matchingTabs.some(tab => tab.pane === activePane)) {
+                switchTab(matchingTabs[0].pane.id, matchingTabs[0].navLink || null);
+            }
+        }
+
+        dashboardSearchInput.addEventListener('input', searchDashboardTables);
+    </script>
+    <script src="{% static 'js/form_validation.js' %}"></script>
+    <script src="{% static 'js/searchable_select.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('modalMensajeHuespedes')?.addEventListener('show.bs.modal', function (event) {
+            const id = event.relatedTarget?.dataset.destinatarioId;
+            const selector = this.querySelector('[name="destinatario_id"]');
+            selector.value = id || 'todos';
+        });
+
+        const modalReservaPago = document.getElementById('modalReservaPago');
+        const modalSaldoPago = document.getElementById('modalSaldoPago');
+        const modalValorPago = document.getElementById('modalValorPago');
+        if (modalReservaPago) {
+            modalReservaPago.addEventListener('change', function () {
+                const saldo = Number(this.selectedOptions[0]?.dataset.saldo);
+                if (!this.value || !Number.isFinite(saldo)) {
+                    modalSaldoPago.textContent = 'Elige una reserva para consultar su saldo pendiente.';
+                    modalValorPago.removeAttribute('max');
+                    return;
+                }
+                if (saldo <= 0) {
+                    modalSaldoPago.textContent = 'La reserva no tiene saldo pendiente por pagar.';
+                    modalValorPago.max = '0';
+                    return;
+                }
+                modalSaldoPago.textContent = `Saldo pendiente: ${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(saldo)}`;
+                modalValorPago.max = saldo.toFixed(2);
+            });
+        }
+
+        const modalEntradaReserva = document.getElementById('modalFechaEntradaReserva');
+        const modalSalidaReserva = document.getElementById('modalFechaSalidaReserva');
+        if (modalEntradaReserva && modalSalidaReserva) {
+            modalEntradaReserva.addEventListener('change', function () {
+                modalSalidaReserva.min = this.value || '{{ fecha_hoy|date:"Y-m-d" }}';
+                if (modalSalidaReserva.value && modalSalidaReserva.value <= this.value) {
+                    modalSalidaReserva.value = '';
+                }
+            });
+        }
+
+        ['modalProductoRestaurante', 'modalProductoBar'].forEach(id => {
+            const modal = document.getElementById(id);
+            const form = modal?.querySelector('form');
+            if (form) {
+                form.enctype = 'multipart/form-data';
+                const estado = form.elements.namedItem('estado');
+                const campoImagen = document.createElement('div');
+                campoImagen.className = 'mb-3';
+                campoImagen.innerHTML = '<label class="form-label">Imagen del producto</label><input type="file" name="imagen" class="form-control" accept="image/*"><div class="form-text">Puedes cargar JPG, PNG o WEBP.</div>';
+                (estado.previousElementSibling || estado).before(campoImagen);
+            }
+            modal?.addEventListener('show.bs.modal', event => {
+                const trigger = event.relatedTarget;
+                const form = modal.querySelector('form');
+                const editar = trigger?.dataset.productoAccion === 'editar';
+                form.elements.namedItem('accion').value = editar ? 'editar' : 'crear';
+                form.elements.namedItem('producto_id').value = editar ? trigger.dataset.productoId : '';
+                form.elements.namedItem('nombre').value = editar ? trigger.dataset.productoNombre : '';
+                form.elements.namedItem('descripcion').value = editar ? trigger.dataset.productoDescripcion : '';
+                form.elements.namedItem('precio').value = editar ? trigger.dataset.productoPrecio : '';
+                form.elements.namedItem('estado').value = editar ? trigger.dataset.productoEstado : 'Disponible';
+            });
+        });
+    </script>
+</body>
+</html>

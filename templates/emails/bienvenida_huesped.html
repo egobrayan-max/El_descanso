@@ -1,0 +1,20 @@
+<!doctype html>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<html lang="es">
+<body style="margin:0;background:#f4f7fb;font-family:Arial,sans-serif;color:#203040;padding:30px 12px;">
+  <div style="max-width:600px;margin:auto;background:white;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px #17324d22;">
+    <div style="background:#123f62;color:white;padding:28px;text-align:center;">
+      <h1 style="margin:0;font-size:26px;">Hotel El Descanso</h1>
+      <p style="margin:8px 0 0;color:#f3cf83;">Bienvenido a una experiencia especial</p>
+    </div>
+    <div style="padding:30px;line-height:1.65;">
+      <h2 style="color:#123f62;">Hola {{ huesped.nombre_completo }}</h2>
+      <p>Es un placer darte la bienvenida. Tu registro fue creado correctamente y estamos listos para atenderte con la calidez y el cuidado que mereces.</p>
+      <p style="text-align:center;margin:28px 0;"><a href="{{ portal_url }}" style="background:#c99a3b;color:white;text-decoration:none;padding:13px 24px;border-radius:7px;font-weight:bold;">Ingresar a mi portal</a></p>
+      <p style="font-size:13px;color:#657585;">Por seguridad, nunca compartiremos tu contraseña por correo. Si necesitas cambiarla, utiliza la opción de recuperación en la página del hotel.</p>
+      <p>Con aprecio,<br><strong>Equipo Hotel El Descanso</strong></p>
+    </div>
+  </div>
+</body>
+</html>

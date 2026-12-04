@@ -1,0 +1,14 @@
+# Excluir Entorno Virtual
+venv/
+env/
+
+# Excluir caché de Python
+__pycache__/
+*.py[cod]
+
+# Excluir archivos locales de editor y sistema
+.vscode/
+.idea/
+Thumbs.db
+.env
+hotel/local_settings.py

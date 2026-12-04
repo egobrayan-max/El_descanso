@@ -1,0 +1,576 @@
+/* ============================================================
+   Hotel El Descanso - Dashboard Administrativo CSS
+   ============================================================ */
+
+:root {
+    --sidebar-width: 250px;
+    --bg-body: #f4f6f9;
+    --brand-primary: #0b3d91;
+    --brand-secondary: #1f6feb;
+    --text-main: #1f2937;
+    --text-soft: #64748b;
+}
+
+body {
+    background-color: var(--bg-body);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    color: var(--text-main);
+}
+
+/* Barra Lateral (Sidebar) */
+.sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    z-index: 1000;
+    overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    transition: transform .25s ease;
+}
+
+.main-content {
+    margin-left: var(--sidebar-width);
+    padding: 2rem;
+    min-height: 100vh;
+}
+
+.panel-header {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.panel-subtitle {
+    color: var(--text-soft);
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.dashboard-header-tools {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: flex-start;
+    gap: .75rem;
+}
+
+.mobile-menu-toggle,
+.mobile-menu-backdrop {
+    display: none;
+}
+
+.dashboard-search {
+    width: min(100%, 380px);
+}
+
+.dashboard-search-feedback {
+    display: block;
+    min-height: 1rem;
+    margin: .35rem .25rem 0;
+    color: var(--text-soft);
+    font-size: .72rem;
+}
+
+.dashboard-search .form-control:focus {
+    box-shadow: 0 0 0 .2rem rgba(23, 79, 117, .12) !important;
+}
+
+/* Enlaces de Navegación */
+.nav-link-custom {
+    color: #475569;
+    font-weight: 500;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.nav-link-custom:hover {
+    color: var(--brand-primary);
+    background-color: #eef5ff;
+}
+
+.nav-link-custom.active {
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    font-weight: 600;
+}
+
+/* Tarjetas */
+.card-custom {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.metric-card {
+    position: relative;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+}
+
+.metric-card:focus-visible {
+    outline: 3px solid rgba(211, 168, 94, .7);
+    outline-offset: 3px;
+}
+
+.metric-card-icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    align-self: center;
+    margin-bottom: .45rem;
+    border-radius: 12px;
+    color: var(--hotel-blue, #174f75);
+    background: #edf3f5;
+    font-size: 1.05rem;
+}
+
+.metric-card-action {
+    margin-top: .35rem;
+    color: var(--hotel-blue, #174f75);
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.metric-card:hover .metric-card-action {
+    color: var(--hotel-navy, #102a43);
+}
+
+/* Gráfico de Ocupación */
+.donut-chart-container {
+    width: 140px;
+    height: 140px;
+    flex: 0 0 140px;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--hotel-blue, #174f75) 0 var(--occupancy, 0%),
+        var(--hotel-gold, #d3a85e) var(--occupancy, 0%) calc(var(--occupancy, 0%) + var(--maintenance, 0%)),
+        #e9ecef calc(var(--occupancy, 0%) + var(--maintenance, 0%)) 100%
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-chart-inner {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: var(--hotel-navy, #102a43);
+}
+
+.occupancy-legend p {
+    display: flex;
+    align-items: center;
+    gap: .1rem;
+    font-size: .9rem;
+}
+
+.occupancy-dot {
+    font-size: .65rem;
+}
+
+.occupancy-dot-occupied { color: var(--hotel-blue, #174f75); }
+.occupancy-dot-available { color: #cbd5df; }
+.occupancy-dot-maintenance { color: var(--hotel-gold, #d3a85e); }
+
+@media (max-width: 576px) {
+    .donut-chart-container {
+        width: 112px;
+        height: 112px;
+        flex-basis: 112px;
+    }
+
+    .donut-chart-inner {
+        width: 82px;
+        height: 82px;
+    }
+
+    .occupancy-legend p {
+        font-size: .78rem;
+    }
+}
+
+/* Pestañas Dinámicas SPA */
+.tab-pane-custom {
+    display: none;
+}
+
+.tab-pane-custom.active {
+    display: block;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.table thead th {
+    background-color: #f8fafc !important;
+    color: #334155;
+    font-weight: 700;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.table tbody td {
+    vertical-align: middle;
+    border-color: #eef2f7;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    border: none;
+}
+
+.btn-primary:hover {
+    filter: brightness(0.95);
+}
+
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.1px;
+}
+
+@media (max-width: 992px) {
+    .panel-header {
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+
+    .dashboard-header-tools {
+        flex: 1 1 380px;
+    }
+
+    .sidebar {
+        position: fixed;
+        z-index: 1050;
+        width: min(var(--sidebar-width), calc(100vw - 3rem));
+        height: 100vh;
+        height: 100dvh;
+        transform: translateX(-105%);
+    }
+
+    .sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    .mobile-menu-toggle {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+
+    .mobile-menu-backdrop {
+        position: fixed;
+        z-index: 1040;
+        inset: 0;
+        display: block;
+        border: 0;
+        background: rgba(15, 23, 42, .48);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s ease, visibility .25s ease;
+        visibility: hidden;
+    }
+
+    .mobile-menu-backdrop.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+        visibility: visible;
+    }
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 1.25rem;
+    }
+}
+
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(6px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+.today-operation-card {
+    position: relative;
+    height: 100%;
+    min-height: 132px;
+    overflow: hidden;
+    border: 1px solid rgba(16, 42, 67, .08);
+    border-radius: 15px;
+    background: linear-gradient(145deg, #fff, #fbf8f1);
+    box-shadow: 0 8px 22px rgba(25, 50, 70, .07);
+}
+
+.today-operation-card::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--hotel-gold, #d3a85e);
+    content: "";
+}
+
+.today-operation-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    border-radius: 13px;
+    color: var(--hotel-blue, #174f75);
+    background: #edf3f5;
+    font-size: 1.15rem;
+}
+
+.today-operation-value {
+    color: var(--hotel-navy, #102a43);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.activity-feed-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .8rem 0;
+    border-bottom: 1px solid #e8edef;
+}
+
+.activity-feed-item:last-child { border-bottom: 0; }
+.activity-feed-item > .flex-grow-1 { min-width: 0; }
+
+.activity-feed-icon {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    flex: 0 0 35px;
+    place-items: center;
+    border-radius: 11px;
+    color: var(--hotel-blue, #174f75);
+    background: #edf3f5;
+}
+
+.revenue-chart-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    border: 1px solid rgba(211, 168, 94, .35);
+    border-radius: 13px;
+    color: var(--hotel-navy, #102a43);
+    background: #fbf6eb;
+    font-size: 1.15rem;
+}
+
+.revenue-chart {
+    display: grid;
+    min-height: 205px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+    gap: clamp(.35rem, 2vw, 1.25rem);
+    padding: 1rem .25rem 0;
+    border-bottom: 1px solid #e8edef;
+    background: repeating-linear-gradient(to top, transparent 0, transparent 48px, #eef2f5 49px, transparent 50px);
+}
+
+.revenue-month {
+    display: flex;
+    min-width: 0;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .45rem;
+}
+
+.revenue-month-total {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--hotel-navy, #102a43);
+    font-size: clamp(.58rem, 1.2vw, .78rem);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.revenue-bar-track {
+    display: flex;
+    width: min(100%, 38px);
+    height: 140px;
+    align-items: flex-end;
+    overflow: hidden;
+    border-radius: 10px 10px 4px 4px;
+    background: rgba(23, 79, 117, .07);
+}
+
+.revenue-bar {
+    width: 100%;
+    min-height: 0;
+    border-radius: 9px 9px 3px 3px;
+    background: linear-gradient(180deg, var(--hotel-gold, #d3a85e), var(--hotel-blue, #174f75));
+    transition: height .35s ease;
+}
+
+.revenue-month.is-current-month .revenue-bar {
+    background: linear-gradient(180deg, #edc878, var(--hotel-navy, #102a43));
+}
+
+.revenue-month-label {
+    padding-bottom: .65rem;
+    color: var(--text-soft);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.revenue-chart-empty {
+    display: flex;
+    min-height: 150px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    border: 1px dashed #d9e1e7;
+    border-radius: 12px;
+    color: var(--text-soft);
+    text-align: center;
+}
+
+.revenue-chart-empty i {
+    color: var(--hotel-gold, #d3a85e);
+    font-size: 1.8rem;
+}
+
+.arrival-card-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border: 1px solid rgba(211, 168, 94, .35);
+    border-radius: 12px;
+    color: var(--hotel-blue, #174f75);
+    background: #fbf6eb;
+}
+
+.arrival-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .8rem 0;
+    border-bottom: 1px solid #e8edef;
+}
+
+.arrival-item:last-of-type { border-bottom: 0; }
+.arrival-item .flex-grow-1 { min-width: 0; }
+
+.arrival-date {
+    display: flex;
+    width: 46px;
+    height: 50px;
+    flex: 0 0 46px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(23, 79, 117, .12);
+    border-radius: 12px;
+    color: var(--hotel-navy, #102a43);
+    background: #f3f7f8;
+    line-height: 1;
+}
+
+.arrival-date span {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.arrival-date small {
+    margin-top: .25rem;
+    color: var(--text-soft);
+    font-size: .65rem;
+    text-transform: uppercase;
+}
+
+.arrival-today-badge {
+    flex-shrink: 0;
+    color: #70531e;
+    background: #fbf0d7;
+}
+
+.arrival-empty {
+    display: flex;
+    min-height: 120px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    color: var(--text-soft);
+    font-size: .9rem;
+    text-align: center;
+}
+
+.arrival-empty i {
+    color: var(--hotel-gold, #d3a85e);
+    font-size: 1.6rem;
+}
+
+@media (max-width: 576px) {
+    .panel-header {
+        align-items: flex-start !important;
+        flex-direction: column;
+    }
+
+    .dashboard-header-tools {
+        width: 100%;
+    }
+
+    .dashboard-search {
+        width: min(100%, 380px);
+    }
+
+    .revenue-chart {
+        min-height: 180px;
+        gap: .25rem;
+    }
+
+    .revenue-bar-track {
+        height: 115px;
+        width: min(100%, 28px);
+    }
+}

@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Presentación y promociones | Hotel El Descanso</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/hotel_theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body { min-height: 100vh; background: linear-gradient(145deg, #edf3f7, #f8f5ed); }
+        .topbar { background: #12324b; border-bottom: 3px solid #d5a84f; }
+        .content-wrap { max-width: 1120px; }
+        .editor-card { border: 0; border-radius: 20px; box-shadow: 0 12px 35px rgba(20, 45, 65, .09); }
+        .image-preview { width: 100%; height: 190px; object-fit: cover; border-radius: 14px; background: #e8edf1; }
+        .image-placeholder { height: 190px; border: 1px dashed #9eacb8; border-radius: 14px; color: #647789; }
+        .section-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: #edf4f8; color: #123f5c; font-size: 1.2rem; }
+        .form-label { font-weight: 600; }
+        .help-text { color: #647789; font-size: .88rem; }
+    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+    <nav class="topbar navbar navbar-dark">
+        <div class="container content-wrap">
+            <a class="navbar-brand fw-bold" href="{% url 'panel_admin' %}"><i class="bi bi-building me-2"></i>Hotel El Descanso</a>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-light btn-sm" href="{% url 'inicio' %}" target="_blank" rel="noopener">Ver página pública</a>
+                <a class="btn btn-light btn-sm" href="{% url 'panel_admin' %}"><i class="bi bi-arrow-left me-1"></i>Volver al panel</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container content-wrap py-4 py-lg-5">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="status">
+                {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="mb-4">
+            <span class="badge rounded-pill text-bg-warning mb-2">IMAGEN DE MARCA</span>
+            <h1 class="h2 fw-bold text-dark mb-2">Presentación y promociones</h1>
+            <p class="text-secondary mb-0">Actualiza la foto principal, las promociones en los extremos de habitaciones y las imágenes de instalaciones.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <section class="card editor-card mb-4">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="section-icon"><i class="bi bi-image"></i></div>
+                        <div><h2 class="h5 fw-bold mb-1">Imagen principal</h2><p class="help-text mb-0">Es el fondo panorámico de bienvenida de la página de clientes.</p></div>
+                    </div>
+                    <div class="row g-4 align-items-center">
+                        <div class="col-lg-5">
+                            {% if contenido.imagen_principal %}
+                            <img class="image-preview" id="preview-imagen_principal" src="{{ contenido.imagen_principal.url }}" alt="Imagen principal actual">
+                            {% else %}
+                            <div class="image-placeholder d-flex flex-column align-items-center justify-content-center" id="preview-imagen_principal"><i class="bi bi-card-image fs-1"></i><span>Se usa la imagen predeterminada</span></div>
+                            {% endif %}
+                        </div>
+                        <div class="col-lg-7">
+                            <label class="form-label" for="imagen_principal">Subir nueva imagen principal</label>
+                            <input class="form-control image-input" type="file" name="imagen_principal" id="imagen_principal" accept="image/*">
+                            <div class="form-text">JPG, PNG o WebP. Tamaño máximo: 5 MB.</div>
+                            {% if contenido.imagen_principal %}<div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="eliminar_imagen_principal" id="eliminar_imagen_principal"><label class="form-check-label" for="eliminar_imagen_principal">Quitar imagen principal y usar la predeterminada</label></div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <section class="card editor-card h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-3"><div class="section-icon"><i class="bi bi-megaphone"></i></div><div><h2 class="h5 fw-bold mb-1">Promoción izquierda</h2><p class="help-text mb-0">Se muestra grande al extremo izquierdo de las habitaciones.</p></div></div>
+                            {% if contenido.imagen_promocion_izquierda %}<img class="image-preview mb-3" id="preview-imagen_promocion_izquierda" src="{{ contenido.imagen_promocion_izquierda.url }}" alt="Imagen de la promoción izquierda">{% else %}<div class="image-placeholder d-flex flex-column align-items-center justify-content-center mb-3" id="preview-imagen_promocion_izquierda"><i class="bi bi-image fs-1"></i><span>Sin imagen promocional</span></div>{% endif %}
+                            <label class="form-label" for="imagen_promocion_izquierda">Imagen de promoción</label>
+                            <input class="form-control image-input mb-3" type="file" name="imagen_promocion_izquierda" id="imagen_promocion_izquierda" accept="image/*">
+                            <div class="form-text mb-3">Se muestra completa y sin deformarse en el extremo de las habitaciones.</div>
+                            <label class="form-label" for="titulo_promocion_izquierda">Título</label>
+                            <input class="form-control mb-3" type="text" name="titulo_promocion_izquierda" id="titulo_promocion_izquierda" maxlength="100" value="{{ contenido.titulo_promocion_izquierda }}" placeholder="Ej.: Desayuno incluido">
+                            <label class="form-label" for="descripcion_promocion_izquierda">Descripción breve</label>
+                            <textarea class="form-control" name="descripcion_promocion_izquierda" id="descripcion_promocion_izquierda" maxlength="180" rows="2" placeholder="Cuenta brevemente la oferta">{{ contenido.descripcion_promocion_izquierda }}</textarea>
+                            {% if contenido.imagen_promocion_izquierda %}<div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="eliminar_imagen_promocion_izquierda" id="eliminar_imagen_promocion_izquierda"><label class="form-check-label" for="eliminar_imagen_promocion_izquierda">Quitar esta promoción</label></div>{% endif %}
+                        </div>
+                    </section>
+                </div>
+                <div class="col-lg-6">
+                    <section class="card editor-card h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-3"><div class="section-icon"><i class="bi bi-stars"></i></div><div><h2 class="h5 fw-bold mb-1">Promoción derecha</h2><p class="help-text mb-0">Se muestra grande al extremo derecho de las habitaciones.</p></div></div>
+                            {% if contenido.imagen_promocion_derecha %}<img class="image-preview mb-3" id="preview-imagen_promocion_derecha" src="{{ contenido.imagen_promocion_derecha.url }}" alt="Imagen de la promoción derecha">{% else %}<div class="image-placeholder d-flex flex-column align-items-center justify-content-center mb-3" id="preview-imagen_promocion_derecha"><i class="bi bi-image fs-1"></i><span>Sin imagen promocional</span></div>{% endif %}
+                            <label class="form-label" for="imagen_promocion_derecha">Imagen de promoción</label>
+                            <input class="form-control image-input mb-3" type="file" name="imagen_promocion_derecha" id="imagen_promocion_derecha" accept="image/*">
+                            <div class="form-text mb-3">Se muestra completa y sin deformarse en el extremo de las habitaciones.</div>
+                            <label class="form-label" for="titulo_promocion_derecha">Título</label>
+                            <input class="form-control mb-3" type="text" name="titulo_promocion_derecha" id="titulo_promocion_derecha" maxlength="100" value="{{ contenido.titulo_promocion_derecha }}" placeholder="Ej.: Temporada de vacaciones">
+                            <label class="form-label" for="descripcion_promocion_derecha">Descripción breve</label>
+                            <textarea class="form-control" name="descripcion_promocion_derecha" id="descripcion_promocion_derecha" maxlength="180" rows="2" placeholder="Cuenta brevemente la oferta">{{ contenido.descripcion_promocion_derecha }}</textarea>
+                            {% if contenido.imagen_promocion_derecha %}<div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="eliminar_imagen_promocion_derecha" id="eliminar_imagen_promocion_derecha"><label class="form-check-label" for="eliminar_imagen_promocion_derecha">Quitar esta promoción</label></div>{% endif %}
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <section class="card editor-card mt-4">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="section-icon"><i class="bi bi-building-check"></i></div>
+                        <div><h2 class="h5 fw-bold mb-1">Imágenes de Nuestras Instalaciones</h2><p class="help-text mb-0">Cambia las tres fotografías que aparecen debajo de las habitaciones en la página pública.</p></div>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-6 col-lg-4">
+                            <div class="border rounded-4 p-3 h-100">
+                                <h3 class="h6 fw-bold">Recepción</h3>
+                                {% if contenido.imagen_instalacion_1 %}<img class="image-preview mb-3" id="preview-imagen_instalacion_1" src="{{ contenido.imagen_instalacion_1.url }}" alt="Imagen actual de recepción">{% else %}<div class="image-placeholder d-flex flex-column align-items-center justify-content-center mb-3" id="preview-imagen_instalacion_1"><i class="bi bi-image fs-1"></i><span>Imagen predeterminada</span></div>{% endif %}
+                                <label class="form-label" for="imagen_instalacion_1">Cambiar fotografía</label>
+                                <input class="form-control image-input" type="file" name="imagen_instalacion_1" id="imagen_instalacion_1" accept="image/*">
+                                {% if contenido.imagen_instalacion_1 %}<div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="eliminar_imagen_instalacion_1" id="eliminar_imagen_instalacion_1"><label class="form-check-label" for="eliminar_imagen_instalacion_1">Usar imagen predeterminada</label></div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="border rounded-4 p-3 h-100">
+                                <h3 class="h6 fw-bold">Área de bienestar</h3>
+                                {% if contenido.imagen_instalacion_2 %}<img class="image-preview mb-3" id="preview-imagen_instalacion_2" src="{{ contenido.imagen_instalacion_2.url }}" alt="Imagen actual del área de bienestar">{% else %}<div class="image-placeholder d-flex flex-column align-items-center justify-content-center mb-3" id="preview-imagen_instalacion_2"><i class="bi bi-image fs-1"></i><span>Imagen predeterminada</span></div>{% endif %}
+                                <label class="form-label" for="imagen_instalacion_2">Cambiar fotografía</label>
+                                <input class="form-control image-input" type="file" name="imagen_instalacion_2" id="imagen_instalacion_2" accept="image/*">
+                                {% if contenido.imagen_instalacion_2 %}<div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="eliminar_imagen_instalacion_2" id="eliminar_imagen_instalacion_2"><label class="form-check-label" for="eliminar_imagen_instalacion_2">Usar imagen predeterminada</label></div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="border rounded-4 p-3 h-100">
+                                <h3 class="h6 fw-bold">Vista exterior</h3>
+                                {% if contenido.imagen_instalacion_3 %}<img class="image-preview mb-3" id="preview-imagen_instalacion_3" src="{{ contenido.imagen_instalacion_3.url }}" alt="Imagen actual de la vista exterior">{% else %}<div class="image-placeholder d-flex flex-column align-items-center justify-content-center mb-3" id="preview-imagen_instalacion_3"><i class="bi bi-image fs-1"></i><span>Imagen predeterminada</span></div>{% endif %}
+                                <label class="form-label" for="imagen_instalacion_3">Cambiar fotografía</label>
+                                <input class="form-control image-input" type="file" name="imagen_instalacion_3" id="imagen_instalacion_3" accept="image/*">
+                                {% if contenido.imagen_instalacion_3 %}<div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="eliminar_imagen_instalacion_3" id="eliminar_imagen_instalacion_3"><label class="form-check-label" for="eliminar_imagen_instalacion_3">Usar imagen predeterminada</label></div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <p class="form-text mt-3 mb-0">Formatos de imagen habituales, máximo 5 MB por fotografía.</p>
+                </div>
+            </section>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 py-4">
+                <a href="{% url 'panel_admin' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+                <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check2-circle me-2"></i>Guardar presentación</button>
+            </div>
+        </form>
+    </main>
+    <script>
+        document.querySelectorAll('.image-input').forEach((input) => {
+            input.addEventListener('change', () => {
+                const file = input.files[0];
+                if (!file) return;
+                const preview = document.getElementById(`preview-${input.id}`);
+                if (!preview) return;
+                const image = document.createElement('img');
+                image.className = 'image-preview';
+                image.alt = 'Vista previa de la imagen seleccionada';
+                image.src = URL.createObjectURL(file);
+                preview.replaceWith(image);
+                image.id = `preview-${input.id}`;
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/form_validation.js' %}"></script>
+    <script src="{% static 'js/searchable_select.js' %}"></script>
+</body>
+</html>

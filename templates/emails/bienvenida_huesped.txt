@@ -1,0 +1,12 @@
+Hola {{ huesped.nombre_completo }},
+
+Es un placer darte la bienvenida a Hotel El Descanso.
+Tu registro fue creado correctamente y desde ahora podremos atenderte con la calidez y el cuidado que mereces.
+
+Puedes ingresar a tu portal desde aquí:
+{{ portal_url }}
+
+Por seguridad, nunca compartiremos tu contraseña por correo. Si necesitas cambiarla, utiliza la opción de recuperación en la página del hotel.
+
+Con aprecio,
+Equipo Hotel El Descanso
