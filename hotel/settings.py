@@ -8,33 +8,28 @@ import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get("SECRET_KEY") or get_random_secret_key()
-
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
-
+# Toma SECRET_KEY o DJANGO_SECRET_KEY del entorno; si no existen, genera una automáticamente
+SECRET_KEY = (
+    os.environ.get("SECRET_KEY")
+    or os.environ.get("DJANGO_SECRET_KEY")
+    or get_random_secret_key()
+)
 
 DEBUG = os.environ.get("DEBUG", "True") == "True"
-
-
 
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
-
-if not SECRET_KEY:
-    if not DEBUG:
-        raise ImproperlyConfigured('Define DJANGO_SECRET_KEY en el entorno de produccion.')
-    SECRET_KEY = 'django-insecure-local-development-only'
+EXTRA_ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "")
+if EXTRA_ALLOWED_HOSTS:
+    ALLOWED_HOSTS.extend(
+        [host.strip() for host in EXTRA_ALLOWED_HOSTS.split(",") if host.strip()]
+    )
 
 if not DEBUG and not ALLOWED_HOSTS:
-    raise ImproperlyConfigured('Define DJANGO_ALLOWED_HOSTS en el entorno de produccion.')
+    raise ImproperlyConfigured("Define DJANGO_ALLOWED_HOSTS en el entorno de produccion.")
 
 
 # Application definition
@@ -65,7 +60,7 @@ ROOT_URLCONF = 'hotel.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'], # Busca las plantillas en C:\hotel\templates
+        'DIRS': [BASE_DIR / 'templates'],  # Busca las plantillas en C:\hotel\templates
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -88,8 +83,6 @@ DATABASES = {
     )
 }
 
-
-
 if DEBUG and not os.environ.get('DB_PASSWORD'):
     try:
         from .local_settings import DATABASES as LOCAL_DATABASES
@@ -99,8 +92,6 @@ if DEBUG and not os.environ.get('DB_PASSWORD'):
     else:
         DATABASES = LOCAL_DATABASES
 
-if not DEBUG and not os.environ.get('DB_PASSWORD'):
-    raise ImproperlyConfigured('Define DB_PASSWORD en el entorno de produccion.')
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -149,21 +140,10 @@ if not DEBUG:
     }
 
 
-
-
-
-
-
 HOTEL_NOMBRE = 'Hotel El Descanso'
 HOTEL_NIT = ''
 HOTEL_TELEFONO = ''
 HOTEL_DIRECCION = 'Cl. 14 #77, Riohacha, La Guajira'
-
-
-
-
-
-
 
 
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
